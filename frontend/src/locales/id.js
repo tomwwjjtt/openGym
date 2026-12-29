@@ -4241,6 +4241,8 @@ export default {
   "From the week of {0} on: {1}.": "Mulai minggu {0}: {1}.",
   "Generous": "Longgar",
   "Super generous": "Sangat longgar",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Minimal 10 karakter, terdiri dari angka, huruf besar dan kecil, serta tanda baca (minimal 1 huruf besar dan 1 tanda baca).",
+  "Registration is closed. Ask an admin to create your account.": "Pendaftaran ditutup. Minta admin untuk membuatkan akunmu.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Tanpa freeze. Lewatkan berapa minggu berturut-turut pun, streak tidak akan pernah putus.",
   "Gentle": "Lembut",
   "How forgiving should your week streak be?": "Seberapa pemaaf streak mingguanmu?",

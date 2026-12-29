@@ -18,9 +18,15 @@ import { Row, Button } from './ui.jsx'
 import { MOBILE } from '../lib/mobile.js'
 import { oidcOn, oidcLabel, startWebSignIn } from '../lib/oidc.js'
 
-// The server's floor (api/password.js MIN_LENGTH), checked here first so the common mistake is
-// answered without a round trip. The server still decides.
+// The server's floor and character-class rule (api/password.js), checked here first so the
+// common mistake is answered without a round trip. The server still decides.
 export const MIN_PASSWORD = 10
+export const PASSWORD_RULE_TEXT = 'At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).'
+const ALLOWED_PW_RE = /^[A-Za-z0-9\p{P}\p{S}]+$/u
+export function validPasswordFormat(pw) {
+  const s = String(pw || '').normalize('NFKC')
+  return [...s].length >= MIN_PASSWORD && ALLOWED_PW_RE.test(s) && /[0-9]/.test(s) && /[a-z]/.test(s) && /[A-Z]/.test(s) && /[\p{P}\p{S}]/u.test(s)
+}
 export const passwordOn = config => !!config?.password_login
 // An address the way the server stores and compares it (nameKey in api/password.js): NFKC,
 // trimmed, lower-cased.
@@ -54,7 +60,9 @@ export function passwordError(e) {
     case 'bad-credentials': return t('Wrong name, e-mail or password.')
     case 'too-short': return t('Use at least {0} characters.', MIN_PASSWORD)
     case 'too-long': return t('That password is too long.')
+    case 'weak-password': return t(PASSWORD_RULE_TEXT)
     case 'too-common': return t('That password is too easy to guess. Try a longer one, or a few random words strung together.')
+    case 'registration-closed': return t('Registration is closed. Ask an admin to create your account.')
     case 'name-taken': return t('Another profile already signs in with this name.')
     case 'email-invalid': return t('That is not an e-mail address.')
     case 'email-taken': return t('Another profile already uses this e-mail address.')
@@ -108,6 +116,7 @@ export function PasswordSignInSheet({ close, onPasskey }) {
       : !reset && !pw ? t('Enter your password.')
       : reset && !code.trim() ? t('Enter the reset code.')
       : reset && length(next) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : reset && !validPasswordFormat(next) ? t(PASSWORD_RULE_TEXT)
       // A typo here is only found at the next sign-in, and fixing it takes another code.
       : reset && next !== again ? t('The two passwords are not the same.')
       : null
@@ -137,7 +146,7 @@ export function PasswordSignInSheet({ close, onPasskey }) {
         <div style={{ height: 10 }} />
         <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
           value={again} onChange={e => setAgain(e.target.value)} />
-        <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
+        <div className="dim small" style={{ marginTop: 6 }}>{t(PASSWORD_RULE_TEXT)}</div>
       </> : <input className="input" type="password" name="password" autoComplete="current-password" placeholder={t('Password')}
         value={pw} onChange={e => setPw(e.target.value)} />}
       {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
@@ -172,6 +181,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
       : mail && !looksLikeEmail(mail) ? t('That is not an e-mail address.')
       : inviteOnly && !code.trim() ? t('An invite code is required')
       : length(pw) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : !validPasswordFormat(pw) ? t(PASSWORD_RULE_TEXT)
       : pw !== again ? t('The two passwords are not the same.')
       : null
     if (bad) { setErr(bad); return }
@@ -204,7 +214,7 @@ export function PasswordRegisterForm({ close, inviteOnly, name, setName, code, s
     <div style={{ height: 10 }} />
     <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
       value={again} onChange={e => setAgain(e.target.value)} />
-    <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
+    <div className="dim small" style={{ marginTop: 6 }}>{t(PASSWORD_RULE_TEXT)}</div>
     {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
     <div style={{ height: 12 }} />
     <Button type="submit" variant="primary" disabled={busy}>{t('Create profile')}</Button>
@@ -356,6 +366,7 @@ export function PasswordSheet({ status, close, done }) {
     if (busy) return
     const bad = !withPasskey && !current ? t('Enter your password.')
       : length(next) < MIN_PASSWORD ? t('Use at least {0} characters.', MIN_PASSWORD)
+      : !validPasswordFormat(next) ? t(PASSWORD_RULE_TEXT)
       : next !== again ? t('The two passwords are not the same.')
       : null
     if (bad) { setErr(bad); return }
@@ -387,7 +398,7 @@ export function PasswordSheet({ status, close, done }) {
       <div style={{ height: 10 }} />
       <input className="input" type="password" name="new-password-again" autoComplete="new-password" placeholder={t('Repeat the password')}
         value={again} onChange={e => setAgain(e.target.value)} />
-      <div className="dim small" style={{ marginTop: 6 }}>{t('At least {0} characters. A few unrelated words make a good one.', MIN_PASSWORD)}</div>
+      <div className="dim small" style={{ marginTop: 6 }}>{t(PASSWORD_RULE_TEXT)}</div>
       {err && <div className="small" role="alert" style={errStyle}>{err}</div>}
       <div style={{ height: 12 }} />
       <Button type="submit" variant="primary" disabled={busy}>{status.set ? t('Save') : t('Confirm with passkey & save')}</Button>

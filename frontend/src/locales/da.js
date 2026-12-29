@@ -4232,6 +4232,8 @@ export default {
   "From the week of {0} on: {1}.": "Fra ugen {0} og frem: {1}.",
   "Generous": "Generøs",
   "Super generous": "Ekstra generøs",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Mindst 10 tegn med tal, store og små bogstaver og tegnsætning (mindst 1 stort bogstav og 1 tegnsætningstegn).",
+  "Registration is closed. Ask an admin to create your account.": "Registrering er lukket. Bed en administrator om at oprette din konto.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Ingen frysninger. Spring et hvilket som helst antal uger over i træk, uden at din stime brydes.",
   "Gentle": "Mild",
   "How forgiving should your week streak be?": "Hvor tilgivende skal din ugestreak være?",

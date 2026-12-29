@@ -4323,6 +4323,8 @@ export default {
   "From the week of {0} on: {1}.": "Från veckan den {0}: {1}.",
   "Generous": "Generös",
   "Super generous": "Supergenerös",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Minst 10 tecken med siffror, stora och små bokstäver samt skiljetecken (minst 1 stor bokstav och 1 skiljetecken).",
+  "Registration is closed. Ask an admin to create your account.": "Registreringen är stängd. Be en administratör skapa ditt konto.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Inga frysningar. Hoppa över hur många veckor i rad som helst utan att streaken någonsin bryts.",
   "Gentle": "Mild",
   "How forgiving should your week streak be?": "Hur förlåtande ska din veckostreak vara?",

@@ -4276,6 +4276,8 @@ export default {
   "From the week of {0} on: {1}.": "{0} वाले हफ़्ते से: {1}।",
   "Generous": "उदार",
   "Super generous": "बेहद उदार",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "कम से कम 10 अक्षर, जिनमें अंक, बड़े व छोटे अक्षर और विराम चिह्न हों (कम से कम 1 बड़ा अक्षर और 1 विराम चिह्न)।",
+  "Registration is closed. Ask an admin to create your account.": "पंजीकरण बंद है। अपना खाता बनाने के लिए व्यवस्थापक से कहें।",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "कोई फ़्रीज़ नहीं। लगातार कितने भी हफ़्ते छूट जाएँ, स्ट्रीक कभी नहीं टूटेगी।",
   "Gentle": "नरम",
   "How forgiving should your week streak be?": "आपकी साप्ताहिक स्ट्रीक कितनी नरम हो?",

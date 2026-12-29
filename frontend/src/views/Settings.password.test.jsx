@@ -140,4 +140,15 @@ describe('Settings with password sign-in', () => {
     await act(async () => { passkey.click() })
     expect(mocks.passkeyLogin).toHaveBeenCalledTimes(1)
   })
+
+  it('hides self-registration rows for a guest when registration is closed', () => {
+    mocks.user = null
+    mocks.sync = null
+    mocks.config = { password_login: true, registration_closed: true }
+    const page = mount(<Settings page="account" />)
+    expect(titles(section(page, 'Account'))).toEqual(['Sign in with passkey', 'Sign in with password', 'Use a code from your other device'])
+    mocks.webauthn = false
+    const noPk = mount(<Settings page="account" />)
+    expect(titles(section(noPk, 'Account'))).toEqual(['Sign in with password'])
+  })
 })

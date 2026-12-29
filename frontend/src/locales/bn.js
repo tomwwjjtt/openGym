@@ -4355,6 +4355,8 @@ export default {
   "From the week of {0} on: {1}.": "{0}-এর সপ্তাহ থেকে: {1}।",
   "Generous": "উদার",
   "Super generous": "খুবই উদার",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "কমপক্ষে ১০ অক্ষর, সংখ্যা, বড় ও ছোট হাতের অক্ষর এবং বিরামচিহ্ন থাকতে হবে (কমপক্ষে ১টি বড় হাতের অক্ষর ও ১টি বিরামচিহ্ন)।",
+  "Registration is closed. Ask an admin to create your account.": "নিবন্ধন বন্ধ আছে। আপনার অ্যাকাউন্ট তৈরি করতে অ্যাডমিনকে বলুন।",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "কোনো ফ্রিজ নেই। পরপর যত সপ্তাহই বাদ পড়ুক, স্ট্রিক কখনো ভাঙবে না।",
   "Gentle": "নরম",
   "How forgiving should your week streak be?": "আপনার সাপ্তাহিক স্ট্রিক কতটা ক্ষমাশীল হবে?",

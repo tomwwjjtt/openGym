@@ -4276,6 +4276,8 @@ export default {
   "From the week of {0} on: {1}.": "{0} haftasından itibaren: {1}.",
   "Generous": "Cömert",
   "Super generous": "Çok cömert",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "En az 10 karakter; rakamlar, büyük ve küçük harfler ile noktalama işaretleri içermelidir (en az 1 büyük harf ve 1 noktalama işareti).",
+  "Registration is closed. Ask an admin to create your account.": "Kayıt kapalı. Hesabınızı oluşturması için yöneticinizle iletişime geçin.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Dondurma yok. Arka arkaya kaç hafta kaçırırsan kaçır, seri asla bozulmaz.",
   "Gentle": "Yumuşak",
   "How forgiving should your week streak be?": "Haftalık serin ne kadar affedici olsun?",

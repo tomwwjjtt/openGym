@@ -4276,6 +4276,8 @@ export default {
   "From the week of {0} on: {1}.": "À partir de la semaine du {0} : {1}.",
   "Generous": "Généreuse",
   "Super generous": "Très généreuse",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Au moins 10 caractères, avec des chiffres, des majuscules, des minuscules et de la ponctuation (au moins 1 majuscule et 1 signe de ponctuation).",
+  "Registration is closed. Ask an admin to create your account.": "Les inscriptions sont fermées. Demandez à un administrateur de créer votre compte.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Aucun gel. Même en manquant plusieurs semaines de suite, la série ne se rompt jamais.",
   "Gentle": "Douce",
   "How forgiving should your week streak be?": "Ta série de semaines doit être indulgente à quel point ?",

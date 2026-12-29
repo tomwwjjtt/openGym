@@ -4276,6 +4276,8 @@ export default {
   "From the week of {0} on: {1}.": "从 {0} 那周起：{1}。",
   "Generous": "宽松",
   "Super generous": "超级宽松",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "至少 10 位，由数字、大小写字母和标点符号组成（必须包含至少 1 个大写字母和 1 个标点符号）。",
+  "Registration is closed. Ask an admin to create your account.": "已关闭自主注册，请联系管理员创建账户。",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "不发送冻结卡，不管连续漏掉几周，连续记录都不会断。",
   "Gentle": "温和",
   "How forgiving should your week streak be?": "你的每周连续记录要多宽容？",

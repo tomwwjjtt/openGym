@@ -4,7 +4,7 @@ import { webauthnOK, passkeyLogin, passkeyRegister, passkeyError, bio } from '..
 import { hasData } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
-import { guestAllowed } from '../lib/guest.js'
+import { guestAllowed, registrationAllowed } from '../lib/guest.js'
 import { useState, useRef, useEffect } from 'react'
 import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageChip from '../components/LanguageChip.jsx'
@@ -72,6 +72,7 @@ export default function Login() {
   const { setUser, adoptProfile, setGuest } = useStore()
   const config = useStore(s => s.config)
   const canGuest = guestAllowed(config)
+  const canRegister = registrationAllowed(config)
   const pwOn = passwordOn(config)
   const register = () => useUI.getState().openSheet(close => <RegisterSheet close={close} />)
   // Sign in with the identity provider (OIDC): first where the server offers it, the only button
@@ -146,10 +147,9 @@ export default function Login() {
         <Button variant={sso ? undefined : 'primary'} icon="fingerprint" onClick={signIn}>{t('Sign in with passkey')}</Button>
         <div style={{ height: 10 }} />
         {pwOn && <><Button icon="key" onClick={() => openPasswordSignIn()}>{t('Sign in with password')}</Button><div style={{ height: 10 }} /></>}
-        <Button icon="plusCircle" onClick={register}>{t('Create new profile')}</Button>
+        {canRegister && <><Button icon="plusCircle" onClick={register}>{t('Create new profile')}</Button><div style={{ height: 10 }} /></>}
         {/* Already signed in on another device: a code from there gives this one a passkey of
             its own (#95), instead of a new, empty profile. */}
-        <div style={{ height: 10 }} />
         <Button variant="ghost" className="dim" icon="qr" onClick={openDeviceLinkRedeem}>{t('Use a code from your other device')}</Button>
         {/* No device signs you in any more (#584): what to try, and where a recovery code goes. */}
         <Button variant="ghost" className="dim" onClick={openLostAccess}>{t('Lost access?')}</Button>
@@ -160,8 +160,7 @@ export default function Login() {
             the way in, and the only way to create a profile from here. */}
         <div className="card small muted" style={{ textAlign: 'start', marginBottom: 14 }}>{t("This browser doesn't support passkeys. Sign in with your name and password instead.")}</div>
         <Button variant="primary" icon="key" onClick={() => openPasswordSignIn()}>{t('Sign in with password')}</Button>
-        <div style={{ height: 10 }} />
-        <Button icon="plusCircle" onClick={register}>{t('Create new profile')}</Button>
+        {canRegister && <><div style={{ height: 10 }} /><Button icon="plusCircle" onClick={register}>{t('Create new profile')}</Button></>}
         <Button variant="ghost" className="dim" onClick={openLostAccess}>{t('Lost access?')}</Button>
         {canGuest && <div style={{ height: 10 }} />}
       </> : sso ? null : <div className="card small muted" style={{ textAlign: 'start' }}>{canGuest

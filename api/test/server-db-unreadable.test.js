@@ -64,10 +64,10 @@ test('db.json cut short after a save: the copy kept with it is used, and every a
 // lost whatever that save wrote, such as the profile just created.
 test('db.json unreadable after a sign-up: the copy kept is the last save, so the new profile is still there', async t => {
   const d = dataDir(t);
-  let h = start(t, d, { PASSWORD_LOGIN: '1' });
+  let h = start(t, d, { PASSWORD_LOGIN: '1', PUBLIC_SIGNUP: '1' });
   const base = `http://127.0.0.1:${await boundPort(h.child, () => h.log)}`;
   const r = await fetch(`${base}/api/register/password`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:8080' },
-    body: JSON.stringify({ name: 'Carla', password: 'correct horse battery 1' }) });
+    body: JSON.stringify({ name: 'Carla', password: 'Cor7ect!Horse' }) });
   assert.equal(r.status, 200, await r.clone().text());
   const carla = (await r.json()).user?.id;
   assert.ok(carla);

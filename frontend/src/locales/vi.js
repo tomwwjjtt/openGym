@@ -4242,6 +4242,8 @@ export default {
   "From the week of {0} on: {1}.": "Từ tuần {0}: {1}.",
   "Generous": "Rộng rãi",
   "Super generous": "Siêu rộng rãi",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Ít nhất 10 ký tự, gồm chữ số, chữ hoa, chữ thường và dấu câu (bắt buộc ít nhất 1 chữ hoa và 1 dấu câu).",
+  "Registration is closed. Ask an admin to create your account.": "Đã đóng đăng ký tự do. Hãy nhờ quản trị viên tạo tài khoản cho bạn.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Không cấp lượt đóng băng. Dù nghỉ liên tiếp bao nhiêu tuần, chuỗi cũng không bao giờ đứt.",
   "Gentle": "Nhẹ nhàng",
   "How forgiving should your week streak be?": "Chuỗi tuần của bạn nên dễ tính đến mức nào?",

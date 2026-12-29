@@ -4576,6 +4576,8 @@ export const PT_BR_OVERRIDES = {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Para reabilitação e trabalho controlado: fique na posição em cada repetição. 0 desliga.",
   "Super generous": "Super generosa",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Sem congelamentos. Mesmo que você pule várias semanas seguidas, a sequência nunca é interrompida.",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Pelo menos 10 caracteres, com dígitos, letras maiúsculas e minúsculas e pontuação (pelo menos 1 maiúscula e 1 sinal de pontuação).",
+  "Registration is closed. Ask an admin to create your account.": "O cadastro está fechado. Peça a um administrador para criar sua conta.",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

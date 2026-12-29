@@ -4331,6 +4331,8 @@ export default {
   "From the week of {0} on: {1}.": "ابتداءً من أسبوع {0}: {1}.",
   "Generous": "سخية",
   "Super generous": "سخية جدًا",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "10 أحرف على الأقل، تتكون من أرقام وأحرف كبيرة وصغيرة وعلامات ترقيم (حرف كبير واحد وعلامة ترقيم واحدة على الأقل).",
+  "Registration is closed. Ask an admin to create your account.": "التسجيل مغلق. اطلب من المشرف إنشاء حسابك.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "بلا تجميد. حتى لو فاتتك عدة أسابيع متتالية فلن تنقطع السلسلة أبدًا.",
   "Gentle": "لطيفة",
   "How forgiving should your week streak be?": "ما مدى تسامح سلسلتك الأسبوعية؟",

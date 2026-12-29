@@ -51,7 +51,7 @@ function softPasskey() {
   };
 }
 
-const GOOD = 'correct horse battery staple';
+const GOOD = 'Cor7ect!Horse';
 let pwHash;   // one real hash of GOOD, made once — every user below that "has a password" shares it
 let oldHash;  // GOOD at N = 2^14, as an instance with older parameters would have stored it
 // Made before any test runs: withPassword() reads it while a test's arguments to startServer are
@@ -74,7 +74,7 @@ async function startServer(t, { env = {}, users = [], creds = [], invites = [] }
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
-      PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
+      PASSWORD_LOGIN: '1', PUBLIC_SIGNUP: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
     }
   });
   const h = { api: '', log: '', dataDir };
@@ -299,7 +299,8 @@ test('registration with a password: policy, unique names among password holders,
   assert.equal((await reg({ name: 'Cleo', password: GOOD, code: 'WRONG' })).status, 403);
   assert.equal((await reg({ name: 'Cleo', password: 'short', code: 'invite1' })).body.code, 'too-short');
   assert.equal((await reg({ name: 'Cleo', password: 'Password123!', code: 'invite1' })).body.code, 'too-common');
-  assert.equal((await reg({ name: 'Cleo', password: 'cleo.2024.2024', code: 'invite1' })).body.code, 'too-common');
+  assert.equal((await reg({ name: 'Cleo', password: 'cleo.2024.2024', code: 'invite1' })).body.code, 'weak-password');
+  assert.equal((await reg({ name: 'Cleo', password: 'Cleo.2024.2024!', code: 'invite1' })).body.code, 'too-common');
   assert.equal((await reg({ name: 'ANA', password: GOOD, code: 'invite1' })).status, 409);
   const r = await reg({ name: 'Cleo', password: GOOD, code: 'invite1' });
   assert.equal(r.status, 200);
@@ -350,7 +351,7 @@ test('changing a password takes the current one and signs out every other sessio
   const ip = '198.51.100.100';
   const a = (await login(h, 'Ana', GOOD, ip)).cookie;
   const b = (await login(h, 'Ana', GOOD, ip)).cookie;
-  const next = 'a much better passphrase';
+  const next = 'Mu5h#Bett3rPw';
   assert.equal((await h.req('POST', '/api/account/password', { body: { next }, cookie: a, ip })).body.code, 'current-required');
   const wrong = await h.req('POST', '/api/account/password', { body: { next, current: 'not it at all' }, cookie: a, ip });
   assert.equal(wrong.status, 403);
@@ -376,7 +377,7 @@ for (const [label, stored] of [['current', () => pwHash], ['older parameters', (
     oldHash ??= await hashAt(GOOD, 14);
     const h = await startServer(t, { users: [user('u1', 'Ana', { pw: { h: stored(), set: new Date().toISOString() } })] });
     const owner = `gymsid=${mintSession('u1')}`;
-    const next = 'a much better passphrase';
+    const next = 'Mu5h#Bett3rPw';
     const attempts = [];
     let change, changed = false;
     // Stop once the change has answered. A sign-in with the old password sent after that is a real
@@ -419,7 +420,7 @@ test('wrong current passwords count toward the same pause as wrong sign-ins', as
   const h = await startServer(t, { users: [withPassword('u1', 'Ana')] });
   const cookie = `gymsid=${mintSession('u1')}`;
   for (let i = 0; i < 6; i++) {
-    await h.req('POST', '/api/account/password', { body: { next: 'a much better passphrase', current: 'guess number ' + i }, cookie, ip: `198.51.100.${110 + i}` });
+    await h.req('POST', '/api/account/password', { body: { next: 'Mu5h#Bett3rPw', current: 'guess number ' + i }, cookie, ip: `198.51.100.${110 + i}` });
   }
   assert.equal((await login(h, 'Ana', GOOD, '198.51.100.120')).status, 429);
 });
@@ -528,19 +529,19 @@ test('an admin reset: a one-time code that ends the old password, works once, an
   assert.equal((await h.req('GET', '/api/me', { cookie: session, ip })).status, 401);
 
   const redeem = (body, from = ip) => h.req('POST', '/api/login/password-reset', { body, ip: from });
-  assert.equal((await redeem({ name: 'Ana', code: 'ZZZZ-ZZZZ-ZZZZ', next: 'a brand new passphrase' })).body.code, 'reset-invalid');
+  assert.equal((await redeem({ name: 'Ana', code: 'ZZZZ-ZZZZ-ZZZZ', next: 'Br4nd#NewPw9' })).body.code, 'reset-invalid');
   // A weak new password is refused without using up the code.
   assert.equal((await redeem({ name: 'Ana', code, next: 'short' })).body.code, 'too-short');
-  const r = await redeem({ name: 'ana', code: code.toLowerCase().replace(/-/g, ' '), next: 'a brand new passphrase' });
+  const r = await redeem({ name: 'ana', code: code.toLowerCase().replace(/-/g, ' '), next: 'Br4nd#NewPw9' });
   assert.equal(r.status, 200);
   assert.ok(r.cookie);
   assert.equal((await h.req('GET', '/api/me', { cookie: r.cookie, ip })).status, 200);
-  assert.equal((await redeem({ name: 'Ana', code, next: 'another new passphrase' })).body.code, 'reset-invalid', 'single use');
-  assert.equal((await login(h, 'Ana', 'a brand new passphrase', ip)).status, 200);
+  assert.equal((await redeem({ name: 'Ana', code, next: 'An0th3r#NewPw' })).body.code, 'reset-invalid', 'single use');
+  assert.equal((await login(h, 'Ana', 'Br4nd#NewPw9', ip)).status, 200);
   // Expired, and a disabled account.
-  assert.equal((await redeem({ name: 'Cleo', code: 'AAAA-BBBB-CCCC', next: 'a brand new passphrase' })).body.code, 'reset-invalid');
+  assert.equal((await redeem({ name: 'Cleo', code: 'AAAA-BBBB-CCCC', next: 'Br4nd#NewPw9' })).body.code, 'reset-invalid');
   const bea = (await h.req('POST', '/api/admin/user/password-reset', { body: { id: 'u2' }, cookie: admin, ip })).body.code;
-  assert.equal((await redeem({ name: 'Bea', code: bea, next: 'a brand new passphrase' })).status, 403);
+  assert.equal((await redeem({ name: 'Bea', code: bea, next: 'Br4nd#NewPw9' })).status, 403);
 
   const evs = h.audit().map(e => e.ev);
   assert.ok(evs.includes('admin.password.reset'));
@@ -578,9 +579,9 @@ test('a pending reset keeps the name: nobody can take it until the code is used 
   assert.equal((await h.req('POST', '/api/admin/user/password-reset', { body: { id: 'u2' }, cookie: admin, ip })).status, 409);
 
   // The code still works, and the name is Ana's again.
-  const r = await h.req('POST', '/api/login/password-reset', { body: { name: 'Ana', code, next: 'a brand new passphrase' }, ip });
+  const r = await h.req('POST', '/api/login/password-reset', { body: { name: 'Ana', code, next: 'Br4nd#NewPw9' }, ip });
   assert.equal(r.status, 200);
-  assert.equal((await login(h, 'ana', 'a brand new passphrase', ip)).status, 200);
+  assert.equal((await login(h, 'ana', 'Br4nd#NewPw9', ip)).status, 200);
   assert.equal(h.db().users.filter(u => u.pw && u.name.trim().toLowerCase() === 'ana').length, 1);
 
   // An expired code holds nothing: that name is free.
@@ -592,13 +593,13 @@ test('registering a name while its reset code is redeemed leaves one password ho
   const { code } = (await h.req('POST', '/api/admin/user/password-reset', { body: { id: 'u1' }, cookie: `gymsid=${mintSession('adm')}`, ip: '198.51.100.241' })).body;
   const [reg, redeem] = await Promise.all([
     h.req('POST', '/api/register/password', { body: { name: 'BOB', password: GOOD }, ip: '198.51.100.242' }),
-    h.req('POST', '/api/login/password-reset', { body: { name: 'bob', code, next: 'a brand new passphrase' }, ip: '198.51.100.243' })
+    h.req('POST', '/api/login/password-reset', { body: { name: 'bob', code, next: 'Br4nd#NewPw9' }, ip: '198.51.100.243' })
   ]);
   assert.equal(redeem.status, 200);
   assert.equal(reg.status, 409);
   const holders = h.db().users.filter(u => u.pw && u.name.toLowerCase() === 'bob');
   assert.deepEqual(holders.map(u => u.id), ['u1']);
-  assert.equal((await login(h, 'Bob', 'a brand new passphrase', '198.51.100.244')).status, 200);
+  assert.equal((await login(h, 'Bob', 'Br4nd#NewPw9', '198.51.100.244')).status, 200);
 });
 
 // A 60-bit code that lives a day needs no per-name pause, and one would let anyone who knows the
@@ -611,10 +612,10 @@ test('wrong reset codes for a name do not lock out its real code, and do not tou
   });
   const { code } = (await h.req('POST', '/api/admin/user/password-reset', { body: { id: 'u2' }, cookie: `gymsid=${mintSession('adm')}`, ip: '198.51.100.245' })).body;
   for (let i = 0; i < 12; i++) {
-    const r = await h.req('POST', '/api/login/password-reset', { body: { name: 'Bea', code: 'ZZZZ-ZZZZ-ZZZ' + i, next: 'whatever passphrase' }, ip: `198.51.100.${100 + i}` });
+    const r = await h.req('POST', '/api/login/password-reset', { body: { name: 'Bea', code: 'ZZZZ-ZZZZ-ZZZ' + i, next: 'Wh4t#Ev3rPw9' }, ip: `198.51.100.${100 + i}` });
     assert.equal(r.body.code, 'reset-invalid');
   }
-  assert.equal((await h.req('POST', '/api/login/password-reset', { body: { name: 'Bea', code, next: 'a brand new passphrase' }, ip: '198.51.100.246' })).status, 200);
+  assert.equal((await h.req('POST', '/api/login/password-reset', { body: { name: 'Bea', code, next: 'Br4nd#NewPw9' }, ip: '198.51.100.246' })).status, 200);
 
   // The cheap flood of the probe: five wrong passwords for Ana, then ten thousand junk codes for
   // names nobody has, twenty per IPv6 /64 so no address is paused. Ana's count is still there.
@@ -628,7 +629,7 @@ test('wrong reset codes for a name do not lock out its real code, and do not tou
       headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', 'X-Forwarded-For': `2001:db8:${(i / 20 | 0).toString(16)}::1` }
     }, res => { res.resume(); res.on('end', () => resolve(res.statusCode)); });
     r.on('error', reject);
-    r.end(JSON.stringify({ name: 'junk' + i, code: 'ZZZZ-ZZZZ-ZZZZ', next: 'whatever passphrase' }));
+    r.end(JSON.stringify({ name: 'junk' + i, code: 'ZZZZ-ZZZZ-ZZZZ', next: 'Wh4t#Ev3rPw9' }));
   });
   for (let i = 0; i < 10000; i += 200) {
     const batch = await Promise.all(Array.from({ length: 200 }, (_, j) => junk(i + j)));

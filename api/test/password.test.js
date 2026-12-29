@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {
   hashPassword, verifyPassword, needsRehash, passwordProblem, nameKey,
-  makeResetCode, hashResetCode, resetCodeMatches
+  makeRandomPassword, makeResetCode, hashResetCode, resetCodeMatches
 } from '../password.js';
 
 test('a hash is a versioned scrypt string with its own salt, and only the password verifies', async () => {
@@ -40,16 +40,31 @@ test('no stored hash, or a malformed one, never verifies — and still does the 
   }
 });
 
-test('policy: length first, then the passwords every script tries first', () => {
+test('policy: 10+ chars with digits, upper/lower ASCII letters, and punctuation, then common guesses', () => {
   assert.equal(passwordProblem('short', 'Ana'), 'too-short');
   assert.equal(passwordProblem(12345678901, 'Ana'), 'too-short', 'not a string');
-  assert.equal(passwordProblem('x'.repeat(257) + 'yz', 'Ana'), 'too-long');
-  assert.equal(passwordProblem('correct horse battery staple '.repeat(9).slice(0, 256), 'Ana'), null, '256 characters are fine');
-  for (const pw of ['Password123!', 'qwerty.2024!!', '1234567890', 'aaaaaaaaaaaa', 'abababababab', 'ana.2024.2024', 'OpenGym2026!']) {
+  assert.equal(passwordProblem('A1!x' + 'a'.repeat(254), 'Ana'), 'too-long');
+  assert.equal(passwordProblem('Cor7ect!Horse'.padEnd(256, 'x'), 'Ana'), null, '256 characters are fine');
+  for (const pw of ['correct horse battery', 'alllower123!', 'ALLUPPER123!', 'NoDigitsHere!', 'NoPunctHere1', 'Has Space1!a', '日本語のパスワード1!A']) {
+    assert.equal(passwordProblem(pw, 'Ana'), 'weak-password', pw);
+  }
+  for (const pw of ['Password123!', 'Qwerty.2024!!', 'Ana.2024.2024!', 'OpenGym2026!']) {
     assert.equal(passwordProblem(pw, 'Ana'), 'too-common', pw);
   }
-  for (const pw of ['correct horse battery', '日本語のパスワードです', '73920184652', 'Ana likes deadlifts']) {
+  for (const pw of ['Cor7ect!Horse', 'Gym#2026Safe', 'Ab1!cd2@ef']) {
     assert.equal(passwordProblem(pw, 'Ana'), null, pw);
+  }
+});
+
+test('random initial password generator always returns a 10-char policy-compliant password', () => {
+  for (let i = 0; i < 50; i++) {
+    const pw = makeRandomPassword('Ana');
+    assert.equal(pw.length, 10);
+    assert.equal(passwordProblem(pw, 'Ana'), null, pw);
+    assert.match(pw, /[0-9]/);
+    assert.match(pw, /[a-z]/);
+    assert.match(pw, /[A-Z]/);
+    assert.match(pw, /[\p{P}\p{S}]/u);
   }
 });
 

@@ -80,6 +80,8 @@ const LABELS = {
   'auth.proof.fail': 'Confirming a change failed',
   // The password throttle paused an address; `msg` says for what (password, signup).
   'auth.throttled': 'Too many failed attempts from one address',
+  'admin.user.create': 'Created a user account',
+  'admin.user.rename': 'Renamed a user account',
   'admin.user.disable': 'Disabled an account',
   'admin.user.enable': 'Re-enabled an account',
   'admin.user.delete': 'Deleted an account',
@@ -125,6 +127,7 @@ const REASONS = {
   'credential-exists': 'that passkey already belongs to a profile',
   'invite-invalid': 'the invite code was used or revoked in the meantime',
   'invite-rejected': 'wrong or already-used invite code',
+  'registration-closed': 'public registration is closed',
   'code-invalid': 'wrong or expired pairing code',
   'user-unavailable': 'the profile behind the code is disabled or gone',
   'bad-password': 'wrong password',

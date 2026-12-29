@@ -1537,8 +1537,9 @@ paths:
         '400':
           description: >-
             The password breaks the policy with `too-short` (under 10 characters), `too-long`
-            (over 256) or `too-common`; a field is `missing`; or `email-invalid`: the
-            `email` given is not an e-mail address.
+            (over 256), `weak-password` (missing digits, uppercase/lowercase letters, or
+            punctuation, or containing disallowed characters), or `too-common`; a field is
+            `missing`; or `email-invalid`: the `email` given is not an e-mail address.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1546,7 +1547,7 @@ paths:
                 policy: { value: { error: "this password is too easy to guess", code: "too-common" } }
                 email: { value: { error: "that is not an e-mail address", code: "email-invalid" } }
         '403':
-          description: Invite-only and the code is missing, used or revoked.
+          description: Public registration is closed (`registration-closed`), or invite-only and the code is missing, used or revoked (`invite`).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1883,19 +1884,92 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
               example: { error: "no such user" }
 
+  /api/admin/users/new:
+    post:
+      tags: [admin, password]
+      operationId: adminCreateUser
+      summary: 'Admin: create a user account with a password'
+      description: >-
+        Creates a new user account with a custom username and an initial password (defaults
+        to a random 10-character password satisfying the password policy). Returns the initial
+        password once in the response. Audited as `admin.user.create`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, maxLength: 40 }
+                password: { type: string, minLength: 10, maxLength: 256 }
+                email: { type: string, maxLength: 254 }
+      responses:
+        '200':
+          description: User created; initial password returned once.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  user: { $ref: '#/components/schemas/SessionUser' }
+                  password: { type: string }
+        '400': { description: Missing name, invalid email, or password policy failure. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Name or email already in use. }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /api/admin/user/rename:
+    post:
+      tags: [admin]
+      operationId: adminRenameUser
+      summary: 'Admin: rename a user account'
+      description: >-
+        Changes a user's display/sign-in name. Only the owner may rename another admin.
+        Audited as `admin.user.rename`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, name]
+              properties:
+                id: { type: string }
+                name: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: User renamed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean, const: true }
+                  id: { type: string }
+                  name: { type: string }
+        '400': { description: Missing name. }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: No user with that id. }
+        '409': { $ref: '#/components/responses/NameTaken' }
+
   /api/admin/user/password-reset:
     post:
       tags: [admin, password]
       operationId: adminPasswordReset
-      summary: 'Admin: issue a one-time password reset code'
+      summary: 'Admin: issue a one-time password reset code or reset directly'
       description: |
         Returns a code (12 characters from the pairing alphabet, 60 bits) that is shown
         once, stored only as a SHA-256, valid for 24 h and good for one
-        `POST /api/login/password-reset`. Issuing it removes the profile's current password
-        and bumps its session version (every session and pending pairing code ends);
-        passkeys keep working. A newer code replaces an older one. Admin accounts are
-        refused; an admin sets their own password in Settings. Audited as
-        `admin.password.reset`.
+        `POST /api/login/password-reset`. When `direct: true` is passed, sets a random
+        10-character password (or `password` if supplied and valid) directly and returns
+        it once instead. Issuing either removes the profile's current password and bumps
+        its session version (every session and pending pairing code ends); passkeys keep
+        working. Admin accounts are refused; an admin sets their own password in Settings.
+        Audited as `admin.password.reset`.
       requestBody:
         required: true
         content:
@@ -1905,18 +1979,21 @@ paths:
               required: [id]
               properties:
                 id: { type: string, description: The user id. }
+                direct: { type: boolean, description: Reset directly to a random/supplied password instead of issuing a reset code. }
+                password: { type: string, minLength: 10, maxLength: 256, description: Optional password when direct is true. }
       responses:
         '200':
-          description: The code, once.
+          description: The reset code or new password, once.
           content:
             application/json:
               schema:
                 type: object
                 properties:
                   ok: { type: boolean, const: true }
-                  name: { type: string, description: The name to redeem it with. }
+                  name: { type: string, description: The name to redeem or sign in with. }
                   code: { type: string }
                   expires: { type: number, description: Expiry (ms). }
+                  password: { type: string, description: Returned when direct is true. }
               example: { ok: true, name: "Ada", code: "K7WQ-2MZP-4HXA", expires: 1790000000000 }
         '400':
           description: The target is an admin.

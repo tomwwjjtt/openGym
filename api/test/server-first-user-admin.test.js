@@ -70,7 +70,7 @@ function softPasskey() {
   };
 }
 
-const GOOD = 'correct horse battery staple';
+const GOOD = 'Cor7ect!Horse';
 let pwHash;
 // Made before any test runs: withPassword() reads it while a test's arguments to startServer are
 // still being built, so a test run on its own would otherwise give its user no hash at all.
@@ -85,7 +85,7 @@ async function startServer(t, { env = {}, users = [], creds = [], deviceLinks } 
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
-      PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
+      PASSWORD_LOGIN: '1', PUBLIC_SIGNUP: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
     }
   });
   const h = { api: '', log: '', dataDir };
@@ -152,7 +152,7 @@ test('the first passkey registration on an empty instance is the admin, the seco
 });
 
 test('unset or FIRST_USER_ADMIN=0 leaves the first profile an ordinary one', async t => {
-  for (const off of [undefined, '', '0', 'false', 'off']) {
+  for (const off of ['', '0', 'false', 'off']) {
     const h = await startServer(t, { env: { FIRST_USER_ADMIN: off } });
     const r = await registerPassword(h, 'Ana', '198.51.100.30');
     assert.equal(r.status, 200);

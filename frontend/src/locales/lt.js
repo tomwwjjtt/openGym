@@ -4274,6 +4274,8 @@ export default {
   "From the week of {0} on: {1}.": "Nuo {0} savaitės: {1}.",
   "Generous": "Dosni",
   "Super generous": "Itin dosni",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Mažiausiai 10 simbolių: skaitmenys, didžiosios ir mažosios raidės bei skyrybos ženklai (bent 1 didžioji raidė ir 1 skyrybos ženklas).",
+  "Registration is closed. Ask an admin to create your account.": "Registracija uždaryta. Paprašykite administratoriaus sukurti jūsų paskyrą.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Be užšaldymų. Kad ir kiek savaičių iš eilės praleistumėte, serija niekada nenutrūksta.",
   "Gentle": "Švelni",
   "How forgiving should your week streak be?": "Kiek atlaidi turėtų būti jūsų savaičių serija?",

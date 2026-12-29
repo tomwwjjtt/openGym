@@ -4279,6 +4279,8 @@ export default {
   "From the week of {0} on: {1}.": "A(z) {0} hetétől: {1}.",
   "Generous": "Nagyvonalú",
   "Super generous": "Rendkívül nagyvonalú",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Legalább 10 karakter, számjegyekkel, kis- és nagybetűkkel és írásjelekkel (legalább 1 nagybetű és 1 írásjel).",
+  "Registration is closed. Ask an admin to create your account.": "A regisztráció le van zárva. Kérd meg az adminisztrátort, hogy hozza létre a fiókodat.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Nincs fagyasztó. Akárhány hetet hagysz ki egymás után, a sorozat sosem szakad meg.",
   "Gentle": "Kíméletes",
   "How forgiving should your week streak be?": "Mennyire legyen elnéző a heti sorozatod?",

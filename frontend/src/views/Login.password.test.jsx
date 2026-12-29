@@ -99,4 +99,16 @@ describe('Login with password sign-in', () => {
     expect(sheet.querySelector('input[placeholder="Invite code"]')).toBeTruthy()
     expect(sheet.querySelector('input[autocomplete="new-password"]')).toBeTruthy()
   })
+
+  it('hides self-registration and guest buttons when registration is closed and guest mode is off', () => {
+    mocks.config = { password_login: true, allow_guest: false, registration_closed: true }
+    const page = mount(<Login />)
+    expect(buttons(page)).not.toContain('Create new profile')
+    expect(buttons(page)).not.toContain('Continue without account')
+    expect(buttons(page)).toContain('Sign in with passkey')
+    expect(buttons(page)).toContain('Sign in with password')
+    mocks.webauthn = false
+    const noPk = mount(<Login />)
+    expect(buttons(noPk)).toEqual(['Sign in with password', 'Lost access?'])
+  })
 })

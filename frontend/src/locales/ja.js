@@ -4227,6 +4227,8 @@ export default {
   "From the week of {0} on: {1}.": "{0}の週以降：{1}。",
   "Generous": "ゆるめ",
   "Super generous": "超ゆるめ",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "10文字以上で、数字・大文字・小文字・記号を含めてください（大文字1文字以上と記号1文字以上が必須）。",
+  "Registration is closed. Ask an admin to create your account.": "新規登録は停止中です。管理者にアカウント作成を依頼してください。",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "フリーズは付与されません。何週連続で休んでも連続記録は途切れません。",
   "Gentle": "やさしめ",
   "How forgiving should your week streak be?": "週の連続記録は、どのくらい寛容にしますか？",

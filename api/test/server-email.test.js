@@ -50,7 +50,7 @@ function softPasskey() {
   };
 }
 
-const GOOD = 'correct horse battery staple';
+const GOOD = 'Cor7ect!Horse';
 let pwHash;   // one real hash of GOOD, made once — every user below that "has a password" shares it
 let oldHash;  // GOOD at N = 2^14, as an instance with older parameters would have stored it
 // Made before any test runs: withPassword() reads it while a test's arguments to startServer are
@@ -73,7 +73,7 @@ async function startServer(t, { env = {}, users = [], creds = [], invites = [] }
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env, PORT: '0', DATA_DIR: dataDir, ORIGIN, RP_ID: 'localhost',
-      PASSWORD_LOGIN: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
+      PASSWORD_LOGIN: '1', PUBLIC_SIGNUP: '1', TRUST_PROXY: '1', INVITE_ONLY: '', ADMIN_UIDS: '', AUDIT_LOG: '1', ...env
     }
   });
   const h = { api: '', log: '', dataDir };
@@ -358,13 +358,13 @@ test('a reset code is redeemed with the e-mail as well as with the name', async 
   const code = 'K7WQ-2MZP-4HXA';
   const reset = () => ({ h: hashResetCode(code), exp: Date.now() + 3600000, by: 'adm' });
   const h = await startServer(t, { users: [user('u1', 'Ana', { email: 'ana@example.com', pwReset: reset() })] });
-  const r = await h.req('POST', '/api/login/password-reset', { body: { identifier: 'ANA@example.com', code: code.toLowerCase(), next: 'a brand new passphrase' }, ip: '198.51.100.160' });
+  const r = await h.req('POST', '/api/login/password-reset', { body: { identifier: 'ANA@example.com', code: code.toLowerCase(), next: 'Br4nd#NewPw9' }, ip: '198.51.100.160' });
   assert.equal(r.status, 200);
   assert.equal(r.body.user.id, 'u1');
   assert.equal(h.db().users[0].email, 'ana@example.com');
-  assert.equal((await signIn(h, { identifier: 'ana@example.com', password: 'a brand new passphrase' }, '198.51.100.161')).status, 200);
+  assert.equal((await signIn(h, { identifier: 'ana@example.com', password: 'Br4nd#NewPw9' }, '198.51.100.161')).status, 200);
   const h2 = await startServer(t, { users: [user('u1', 'Ana', { email: 'ana@example.com', pwReset: reset() })] });
-  assert.equal((await h2.req('POST', '/api/login/password-reset', { body: { name: 'ana', code, next: 'a brand new passphrase' }, ip: '198.51.100.162' })).status, 200);
+  assert.equal((await h2.req('POST', '/api/login/password-reset', { body: { name: 'ana', code, next: 'Br4nd#NewPw9' }, ip: '198.51.100.162' })).status, 200);
 });
 
 test('the admin user list and drill-down show the address to admins only', async t => {

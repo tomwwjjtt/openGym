@@ -4276,6 +4276,8 @@ export default {
   "From the week of {0} on: {1}.": "{0} 주부터: {1}.",
   "Generous": "넉넉하게",
   "Super generous": "아주 넉넉하게",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "10자 이상, 숫자·대소문자·문장부호로 구성해야 합니다(대문자 1자 이상 및 문장부호 1자 이상 필수).",
+  "Registration is closed. Ask an admin to create your account.": "자유 가입이 닫혀 있습니다. 관리자에게 계정 생성을 요청하세요.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "동결권이 지급되지 않아요. 몇 주 연속으로 쉬어도 연속 기록이 끊기지 않아요.",
   "Gentle": "부드럽게",
   "How forgiving should your week streak be?": "주간 연속 기록을 얼마나 너그럽게 할까요?",

@@ -4223,6 +4223,8 @@ export default {
   "From the week of {0} on: {1}.": "החל משבוע {0}: {1}.",
   "Generous": "נדיב",
   "Super generous": "נדיב במיוחד",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "לפחות 10 תווים, עם ספרות, אותיות גדולות וקטנות וסימני פיסוק (לפחות אות גדולה אחת וסימן פיסוק אחד).",
+  "Registration is closed. Ask an admin to create your account.": "ההרשמה סגורה. בקש ממנהל המערכת ליצור עבורך חשבון.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "בלי הקפאות. גם אם תדלג על כמה שבועות ברציפות, הרצף לעולם לא יישבר.",
   "Gentle": "מתון",
   "How forgiving should your week streak be?": "כמה סלחני יהיה רצף השבועות שלך?",

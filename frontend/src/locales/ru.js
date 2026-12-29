@@ -4280,6 +4280,8 @@ export default {
   "From the week of {0} on: {1}.": "С недели {0}: {1}.",
   "Generous": "Щедрое",
   "Super generous": "Суперщедрое",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Не менее 10 символов: цифры, строчные и прописные буквы и знаки препинания (минимум 1 заглавная буква и 1 знак препинания).",
+  "Registration is closed. Ask an admin to create your account.": "Регистрация закрыта. Попросите администратора создать вашу учётную запись.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Без заморозок. Сколько бы недель подряд ни было пропущено, серия никогда не прервётся.",
   "Gentle": "Мягкое",
   "How forgiving should your week streak be?": "Насколько снисходительной будет твоя недельная серия?",

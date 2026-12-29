@@ -4242,6 +4242,8 @@ export default {
   "From the week of {0} on: {1}.": "از هفتهٔ {0}: {1}.",
   "Generous": "سخاوتمند",
   "Super generous": "بسیار سخاوتمند",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "حداقل ۱۰ نویسه، شامل عدد، حروف بزرگ و کوچک و علائم نگارشی (حداقل ۱ حرف بزرگ و ۱ علامت نگارشی).",
+  "Registration is closed. Ask an admin to create your account.": "ثبت‌نام بسته است. از مدیر بخواهید حساب شما را بسازد.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "بدون یخ‌زدگی. هر چند هفته پیاپی هم که تمرین نکنی، زنجیره هرگز قطع نمی‌شود.",
   "Gentle": "ملایم",
   "How forgiving should your week streak be?": "زنجیرهٔ هفتگی‌ات چقدر بخشنده باشد؟",

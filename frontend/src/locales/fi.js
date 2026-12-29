@@ -4223,6 +4223,8 @@ export default {
   "From the week of {0} on: {1}.": "Viikosta {0} alkaen: {1}.",
   "Generous": "Reilu",
   "Super generous": "Erittäin reilu",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Vähintään 10 merkkiä: numeroita, isoja ja pieniä kirjaimia sekä välimerkkejä (vähintään 1 iso kirjain ja 1 välimerkki).",
+  "Registration is closed. Ask an admin to create your account.": "Rekisteröinti on suljettu. Pyydä ylläpitäjää luomaan tilisi.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Ei jäädytyksiä. Vaikka väliin jäisi kuinka monta viikkoa tahansa, putki ei katkea koskaan.",
   "Gentle": "Lempeä",
   "How forgiving should your week streak be?": "Kuinka salliva viikkoputkesi tulisi olla?",

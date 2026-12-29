@@ -31,7 +31,7 @@ const mintSession = (uid, sv = 0) => {
 
 const softPasskey = () => makeSoftPasskey(ORIGIN);
 
-const GOOD = 'correct horse battery staple';
+const GOOD = 'Cor7ect!Horse';
 let pwHash;
 // Made before any test runs: withPassword() reads it while a test's arguments to startServer are
 // still being built, so a test run on its own would otherwise give its user no hash at all.
@@ -538,7 +538,7 @@ test('a newer link replaces the older one, and signing out everywhere or a new p
   const after = mintSession('u1', 1);
   const third = (await h.req('POST', '/api/account/device-link', { body: await h.stepUp(key, ip), cookie: after, ip })).body.code;
   assert.equal((await h.req('POST', '/api/device-link/options', { body: { code: third }, ip })).status, 200);
-  const set = await h.req('POST', '/api/account/password', { body: { current: GOOD, next: 'another good long passphrase' }, cookie: after, ip });
+  const set = await h.req('POST', '/api/account/password', { body: { current: GOOD, next: 'An0th3r#LongPw' }, cookie: after, ip });
   assert.equal(set.status, 200);
   assert.equal((await h.req('POST', '/api/device-link/options', { body: { code: third }, ip })).status, 400);
 });

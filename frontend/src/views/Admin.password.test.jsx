@@ -136,3 +136,53 @@ describe('Admin → sign-in e-mail', () => {
     expect(sheet.textContent).not.toContain('@')
   })
 })
+
+describe('Admin → Create user, rename & random password reset', () => {
+  it('pre-fills a valid 10-char random password, creates a user, and shows the locked credentials sheet', async () => {
+    mocks.answers['/api/admin/users'] = { users: [{ id: 'u1', name: 'Mallory', workouts: 0, lastSync: null, disabled: false, password: true }], invite_only: false, password_login: true, registration_closed: true }
+    mocks.answers['/api/admin/users/new'] = { ok: true, user: { id: 'u2', name: 'Alice', admin: false }, password: 'Ab3!cD4@eF' }
+    const page = render(<Admin />)
+    await settle()
+    expect(page.textContent).not.toContain('Invite codes')
+    act(() => button(page, 'New user').click())
+    const sheet = render(mocks.sheets.at(-1).render(() => {}))
+    const pwInput = sheet.querySelector('input[aria-label="Initial password"]')
+    expect(pwInput.value.length).toBe(10)
+    expect(pwInput.value).toMatch(/[0-9]/)
+    expect(pwInput.value).toMatch(/[a-z]/)
+    expect(pwInput.value).toMatch(/[A-Z]/)
+    expect(pwInput.value).toMatch(/[\p{P}\p{S}]/u)
+    const nameInput = sheet.querySelector('input[aria-label="Username"]')
+    act(() => {
+      Object.getOwnPropertyDescriptor(nameInput.constructor.prototype, 'value').set.call(nameInput, 'Alice')
+      nameInput.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const before = mocks.sheets.length
+    await act(async () => {
+      sheet.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+    })
+    await settle()
+    expect(mocks.posts).toEqual([{ path: '/api/admin/users/new', body: { name: 'Alice', password: pwInput.value } }])
+    const shown = mocks.sheets.slice(before).find(s => s.opts?.locked)
+    expect(shown).toBeTruthy()
+    const creds = render(shown.render(() => {}))
+    expect(creds.textContent).toContain('Alice')
+    expect(creds.textContent).toContain('Ab3!cD4@eF')
+  })
+
+  it('offers Reset to random password and Rename user in user detail', async () => {
+    mocks.answers['/api/admin/user'] = detail({ password: true, resetUntil: null })
+    mocks.answers['/api/admin/user/password-reset'] = { ok: true, name: 'Mallory', password: 'Xy9#zW8!qP' }
+    const sheet = await openMallory()
+    expect(button(sheet, 'Rename user')).toBeTruthy()
+    expect(button(sheet, 'Reset to random password')).toBeTruthy()
+    act(() => button(sheet, 'Reset to random password').click())
+    const opts = mocks.confirm.mock.calls.at(-1)[0]
+    const before = mocks.sheets.length
+    await act(async () => { await opts.onConfirm() })
+    await settle()
+    expect(mocks.posts).toEqual([{ path: '/api/admin/user/password-reset', body: { id: 'u1', direct: true } }])
+    const shown = render(mocks.sheets.slice(before).find(s => s.opts?.locked).render(() => {}))
+    expect(shown.textContent).toContain('Xy9#zW8!qP')
+  })
+})

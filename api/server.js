@@ -23,7 +23,7 @@ import { verifyError, isMisconfigured, originHint } from './verify-error.js';
 import {
   hashPassword, verifyPassword, needsRehash, passwordProblem, passwordLength, nameKey, BusyError,
   MIN_LENGTH, MAX_LENGTH, makeResetCode, hashResetCode, resetCodeMatches, RESET_TTL_MS, warmUp,
-  normalizeEmail, maskEmail
+  makeRandomPassword, normalizeEmail, maskEmail
 } from './password.js';
 import { createBackoff, createWindow } from './rate-limit.js';
 import {
@@ -86,8 +86,9 @@ const INVITE_ONLY = /^(1|true|yes|on)$/i.test(process.env.INVITE_ONLY || '');
 // decided at the moment of registration only: an instance that already has profiles changes
 // nothing on upgrade. Default OFF: an existing instance with no profiles yet (guest-only, or phones
 // kept local) would otherwise hand admin to whoever signs up first after the upgrade.
-// FIRST_USER_ADMIN=1 turns it on for a fresh install.
-const FIRST_USER_ADMIN = /^(1|true|yes|on)$/i.test(process.env.FIRST_USER_ADMIN || '');
+// Default ON when unset so the very first user on a fresh deployment is always the admin/owner;
+// explicit '' or '0'/'false'/'no'/'off' turns it off (preserving test harnesses that clear env vars to '').
+const FIRST_USER_ADMIN = process.env.FIRST_USER_ADMIN === undefined ? true : /^(1|true|yes|on)$/i.test(process.env.FIRST_USER_ADMIN);
 // Checked synchronously right before db.users.push, with no await in between, so two
 // registrations racing each other cannot both see an empty instance.
 function claimFirstAdmin(req, user) {
@@ -96,15 +97,15 @@ function claimFirstAdmin(req, user) {
   user.owner = true;
   audit(req, 'admin.first-user', { user });
 }
-// Guest mode ("Continue without account") keeps everything in the browser and never touches this
-// server — but on an instance meant for a known set of people, an entrance nobody can walk back
-// out of is still the wrong front door (#42). Default ON, so existing instances are unchanged;
-// the polarity is inverted from INVITE_ONLY because the safe default here is the permissive one.
-const ALLOW_GUEST = !/^(0|false|no|off)$/i.test(process.env.ALLOW_GUEST || '');
-// Name-and-password sign-in next to passkeys (#118). Off by default: it adds a second way into
-// every account that opts in, so an instance has to ask for it. While it is off every password
-// route answers 404 and the app shows none of it; hashes already stored stay where they are.
-const PASSWORD_LOGIN = /^(1|true|yes|on)$/i.test(process.env.PASSWORD_LOGIN || '');
+// Guest mode ("Continue without account") defaults OFF so unauthenticated visitors cannot enter
+// without an admin-issued account. Set ALLOW_GUEST=1 to re-enable.
+const ALLOW_GUEST = /^(1|true|yes|on)$/i.test(process.env.ALLOW_GUEST || '');
+// Name-and-password sign-in defaults ON when unset so admin-created accounts and password resets
+// work out of the box. Explicit '' or '0'/'false'/'no'/'off' turns it off.
+const PASSWORD_LOGIN = process.env.PASSWORD_LOGIN === undefined ? true : /^(1|true|yes|on)$/i.test(process.env.PASSWORD_LOGIN);
+// Public self-registration is closed once the first (admin) account exists, unless PUBLIC_SIGNUP=1.
+const PUBLIC_SIGNUP = /^(1|true|yes|on)$/i.test(process.env.PUBLIC_SIGNUP || '');
+const canPublicRegister = () => PUBLIC_SIGNUP || db.users.length === 0;
 // Trainers, gym leads and studios (docs/TRAINERS.md). Off by default: with it off every
 // /api/sharing, /api/trainer and /api/admin/gyms route answers 404 and the app shows nothing.
 const TRAINERS = /^(1|true|yes|on)$/i.test(process.env.TRAINERS || '');
@@ -1466,6 +1467,7 @@ const otherWaysIn = u => (passwordWayIn(u) ? 1 : 0) + (oidcWayIn(u) ? 1 : 0);
 const POLICY_ERRORS = {
   'too-short': `the password needs at least ${MIN_LENGTH} characters`,
   'too-long': `the password can have at most ${MAX_LENGTH} characters`,
+  'weak-password': 'the password must be at least 10 characters and include digits, uppercase and lowercase letters, and punctuation',
   'too-common': 'this password is too easy to guess'
 };
 const policyError = (res, problem) => json(res, 400, { error: POLICY_ERRORS[problem], code: problem });
@@ -1693,6 +1695,10 @@ const passwordRoutes = {
     const body = await readBody(req);
     const name = text(body.name).trim().slice(0, 40);
     if (!name) return json(res, 400, { error: 'name required', code: 'missing' });
+    if (!canPublicRegister()) {
+      audit(req, 'auth.register.denied', { ok: false, name, msg: 'registration-closed' });
+      return json(res, 403, { error: 'registration is closed; ask an admin to create your account', code: 'registration-closed' });
+    }
     const code = text(body.code).trim().toUpperCase();
     const invite = () => db.invites.find(i => i.code === code && !i.usedBy && !i.revoked);
     if (INVITE_ONLY && addressPaused(req, res, 'signup')) return;
@@ -1725,6 +1731,10 @@ const passwordRoutes = {
     };
     if (email && addressPaused(req, res, 'email')) return;
     const h = await hashPassword(body.password);
+    if (!canPublicRegister()) {
+      audit(req, 'auth.register.denied', { ok: false, name, msg: 'registration-closed' });
+      return json(res, 403, { error: 'registration is closed; ask an admin to create your account', code: 'registration-closed' });
+    }
     let inv = null;
     if (INVITE_ONLY) {
       inv = invite();
@@ -1862,12 +1872,38 @@ const passwordRoutes = {
     removeEmail(req, res, user, await readBody(req));
   },
 
+  // Admin creates a new user account directly with a custom username and a password (defaults to
+  // a random 10-character password satisfying the policy). Returned once in the response.
+  'POST /api/admin/users/new': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const name = text(body.name).trim().slice(0, 40);
+    if (!name) return json(res, 400, { error: 'name required', code: 'missing' });
+    const taken = () => json(res, 409, { error: 'another profile already signs in with this name', code: 'name-taken' });
+    if (nameTaken(name)) return taken();
+    const hasEmail = typeof body.email === 'string' && body.email.trim() !== '';
+    const email = hasEmail ? normalizeEmail(body.email) : null;
+    if (hasEmail && !email) return json(res, 400, EMAIL_ERRORS.invalid);
+    if (email && emailTaken(email)) return json(res, 409, EMAIL_ERRORS.taken);
+    const givenPw = typeof body.password === 'string' ? body.password : '';
+    const pw = givenPw ? givenPw : makeRandomPassword(name, MIN_LENGTH);
+    const problem = passwordProblem(pw, name);
+    if (problem) return policyError(res, problem);
+    const h = await hashPassword(pw);
+    if (readSession(req) !== admin || !isAdmin(admin)) return json(res, 401, { error: 'not signed in' });
+    if (nameTaken(name)) return taken();
+    if (email && emailTaken(email)) return json(res, 409, EMAIL_ERRORS.taken);
+    const created = new Date().toISOString();
+    const user = { id: crypto.randomBytes(12).toString('base64url'), name, created, pw: { h, set: created }, ...(email ? { email } : {}) };
+    db.users.push(user);
+    saveDb();
+    audit(req, 'admin.user.create', { user: admin, target: user });
+    json(res, 200, { ok: true, user: publicUser(user), password: pw });
+  },
+
   // An admin hands out a one-time code; the person redeems it below with a password of their
-  // choosing. Issuing it ends the old password and every session of the account at once: a
-  // reset is asked for when access is lost or in doubt, and a password someone else may know
-  // should not keep working for the day the code is valid. Passkeys are left alone. The code is
-  // shown once and stored only as a hash. Admin accounts are refused, as they are by disable —
-  // one admin must not be able to take over another's login.
+  // choosing. When `direct: true` is passed, sets a new random 10-character password (or the
+  // supplied valid one) directly and returns it once. Either way ends old password and sessions.
   'POST /api/admin/user/password-reset': async (req, res) => {
     const admin = requireAdmin(req, res); if (!admin) return;
     const body = await readBody(req);
@@ -1875,6 +1911,22 @@ const passwordRoutes = {
     if (!u) return json(res, 404, { error: 'no such user' });
     if (isAdmin(u)) return json(res, 400, { error: 'an admin sets their own password in Settings' });
     if (nameTaken(u.name, u.id)) return json(res, 409, { error: 'another profile already signs in with this name', code: 'name-taken' });
+    if (body.direct === true) {
+      const givenPw = typeof body.password === 'string' ? body.password : '';
+      const pw = givenPw ? givenPw : makeRandomPassword(u.name, MIN_LENGTH);
+      const problem = passwordProblem(pw, u.name);
+      if (problem) return policyError(res, problem);
+      const h = await hashPassword(pw);
+      if (readSession(req) !== admin || !isAdmin(admin)) return json(res, 401, { error: 'not signed in' });
+      if (!db.users.includes(u) || isAdmin(u)) return json(res, 400, { error: 'cannot reset this user' });
+      if (nameTaken(u.name, u.id)) return json(res, 409, { error: 'another profile already signs in with this name', code: 'name-taken' });
+      setPassword(u, h);
+      ACCOUNT_FAILS.clear(acctKey(u));
+      presence.delete(u.id);
+      saveDb();
+      audit(req, 'admin.password.reset', { user: admin, target: u });
+      return json(res, 200, { ok: true, name: u.name, password: pw });
+    }
     const code = makeResetCode();
     delete u.pw;
     u.pwReset = { h: hashResetCode(code), exp: Date.now() + RESET_TTL_MS, by: admin.id };
@@ -2422,6 +2474,7 @@ if (OIDC.enabled) {
     cfg: OIDC, provider: createProvider(OIDC), secure: !!SECURE,
     json, readBody, readSession, sessionOf, audit, auditFail, saveDb, publicUser, requireAdmin,
     db: () => db, sessionCookie, makeSession, claimFirstAdmin, isAdmin, nameTaken, normalizeEmail,
+    canRegister: () => PUBLIC_SIGNUP || db.users.length === 0 || OIDC.enabled,
     inviteOnly: INVITE_ONLY, proveOwner, otherWaysIn: u => passkeyCount(u) + (passwordWayIn(u) ? 1 : 0),
     cookieValues,
     syncRoles: TRAINERS ? (uid, roles) => org.syncClaimRoles(uid, roles) : null,
@@ -2609,6 +2662,7 @@ const routes = {
     // that has no Coach. The key's absence is that answer.
     json(res, 200, {
       invite_only: INVITE_ONLY, allow_guest: ALLOW_GUEST,
+      ...(!canPublicRegister() ? { registration_closed: true } : {}),
       // Whether this request came with a session GET /api/me would accept (the same check). The
       // cookie is HttpOnly, so the app cannot look for itself: a guest's every start asked
       // /api/me only to be told 401, which browsers print in the console as an error. With a
@@ -2662,6 +2716,10 @@ const routes = {
     const body = await readBody(req);
     const name = text(body.name).trim().slice(0, 40);
     if (!name) return json(res, 400, { error: 'name required' });
+    if (!canPublicRegister()) {
+      audit(req, 'auth.register.denied', { ok: false, name, msg: 'registration-closed' });
+      return json(res, 403, { error: 'registration is closed; ask an admin to create your account', code: 'registration-closed' });
+    }
     const code = text(body.code).trim().toUpperCase();
     if (INVITE_ONLY && !db.invites.some(i => i.code === code && !i.usedBy && !i.revoked)) {
       // The rejected code itself is never recorded — a near-miss guess in the log is a liability.
@@ -2709,6 +2767,10 @@ const routes = {
     if (db.creds.find(x => x.id === credential.id)) {
       audit(req, 'auth.register.fail', { ok: false, name: c.name, msg: 'credential-exists' });
       return json(res, 409, { error: 'credential already registered' });
+    }
+    if (!canPublicRegister()) {
+      audit(req, 'auth.register.denied', { ok: false, name: c.name, msg: 'registration-closed' });
+      return json(res, 403, { error: 'registration is closed; ask an admin to create your account', code: 'registration-closed' });
     }
     // Re-check the invite at the last moment (it may have been used/revoked since options), then burn it.
     let invite = null;
@@ -3432,7 +3494,7 @@ const routes = {
       };
     });
     if (view) audit(req, 'admin.data-view', { user: admin, msg: 'user list' });
-    json(res, 200, { users, invite_only: INVITE_ONLY, data_view: view, ...(TRAINERS ? { trainers: true } : {}), ...(PASSWORD_LOGIN ? { password_login: true } : {}), now: Date.now() });
+    json(res, 200, { users, invite_only: INVITE_ONLY, data_view: view, ...(!canPublicRegister() ? { registration_closed: true } : {}), ...(TRAINERS ? { trainers: true } : {}), ...(PASSWORD_LOGIN ? { password_login: true } : {}), now: Date.now() });
   },
 
   // Drill-down for one user. Without ADMIN_DATA_VIEW: counts, storage and roles, never a workout
@@ -3503,6 +3565,26 @@ const routes = {
     if (u.disabled) return json(res, 400, { error: 'enable the account first', code: 'disabled' });
     const { code, link } = issueRecovery(req, u, admin);
     json(res, 200, { ok: true, name: u.name, code, expires: link.exp });
+  },
+
+  'POST /api/admin/user/rename': async (req, res) => {
+    const admin = requireAdmin(req, res); if (!admin) return;
+    const body = await readBody(req);
+    const u = db.users.find(x => x.id === body.id);
+    if (!u) return json(res, 404, { error: 'no such user' });
+    if (isAdmin(u) && u.id !== admin.id && !isOwner(admin)) {
+      audit(req, 'admin.denied', { ok: false, user: admin, target: u });
+      return json(res, 403, { error: 'only the owner can rename another admin' });
+    }
+    const name = text(body.name).trim().slice(0, 40);
+    if (!name) return json(res, 400, { error: 'name required', code: 'missing' });
+    if ((holdsName(u) || name.includes('@')) && nameTaken(name, u.id)) {
+      return json(res, 409, { error: 'another profile already signs in with this name', code: 'name-taken' });
+    }
+    u.name = name;
+    saveDb();
+    audit(req, 'admin.user.rename', { user: admin, target: u });
+    json(res, 200, { ok: true, id: u.id, name: u.name });
   },
 
   'POST /api/admin/user/disable': async (req, res) => {

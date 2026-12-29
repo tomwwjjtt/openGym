@@ -4242,6 +4242,8 @@ export default {
   "From the week of {0} on: {1}.": "Od týdne {0}: {1}.",
   "Generous": "Štědré",
   "Super generous": "Velmi štědré",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Alespoň 10 znaků: číslice, malá a velká písmena a interpunkce (alespoň 1 velké písmeno a 1 interpunkční znaménko).",
+  "Registration is closed. Ask an admin to create your account.": "Registrace je uzavřena. Požádej správce o vytvoření účtu.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Bez zmrazení. Vynech libovolný počet týdnů v řadě a série se nikdy nepřeruší.",
   "Gentle": "Mírné",
   "How forgiving should your week streak be?": "Jak shovívavá má být tvoje týdenní série?",

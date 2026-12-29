@@ -34,6 +34,125 @@ const rel = ts => {
 const fmtBytes = b => (b < 1024 ? b + ' B' : b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(1) + ' MB')
 const dur = ms => { const m = Math.max(0, Math.floor(ms / 60000)); return m < 60 ? adminT('{0} min', m) : adminT('{0} h {1} min', Math.floor(m / 60), m % 60) }
 
+const PW_UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+const PW_LOWER = 'abcdefghijkmnopqrstuvwxyz'
+const PW_DIGIT = '23456789'
+const PW_PUNCT = '!@#$%&*?+-='
+const PW_ALL = PW_UPPER + PW_LOWER + PW_DIGIT + PW_PUNCT
+const ALLOWED_PW_RE = /^[A-Za-z0-9\p{P}\p{S}]+$/u
+const randIdx = n => {
+  if (globalThis.crypto?.getRandomValues) {
+    const a = new Uint32Array(1)
+    globalThis.crypto.getRandomValues(a)
+    return a[0] % n
+  }
+  return Math.floor(Math.random() * n)
+}
+const pickChar = pool => pool[randIdx(pool.length)]
+function makeInitialPassword(len = 10) {
+  const chars = [pickChar(PW_UPPER), pickChar(PW_LOWER), pickChar(PW_DIGIT), pickChar(PW_PUNCT)]
+  while (chars.length < len) chars.push(pickChar(PW_ALL))
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randIdx(i + 1)
+    ;[chars[i], chars[j]] = [chars[j], chars[i]]
+  }
+  return chars.join('')
+}
+const validAdminPw = pw => {
+  const s = String(pw || '').normalize('NFKC')
+  return [...s].length >= 10 && ALLOWED_PW_RE.test(s) && /[0-9]/.test(s) && /[a-z]/.test(s) && /[A-Z]/.test(s) && /[\p{P}\p{S}]/u.test(s)
+}
+const PW_RULE_KEY = 'At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).'
+
+// Shown once when an admin creates a user or resets a user directly to a random password.
+function TempPasswordSheet({ title, lead, name, password, close }) {
+  useLang()
+  const toast = useUI(s => s.toast)
+  const copy = () => { navigator.clipboard?.writeText(password).catch(() => {}); toast(adminT('Copied')) }
+  return <>
+    <h3>{title}</h3>
+    <div className="adm-lead">{lead}</div>
+    <div className="small muted" style={{ marginBottom: 4 }}>{adminT('Username')}</div>
+    <div style={{ fontWeight: 600, marginBottom: 10 }}>{name}</div>
+    <div className="small muted" style={{ marginBottom: 4 }}>{adminT('Initial password')}</div>
+    <button className="adm-code" style={{ fontSize: 'var(--fs-title2)', width: '100%', padding: '14px 0', letterSpacing: '.06em' }} onClick={copy} aria-label={adminT('copy password')}>{password}</button>
+    <div style={{ height: 12 }} />
+    <Button variant="primary" onClick={close}>{adminT('Done')}</Button>
+  </>
+}
+
+function CreateUserSheet({ close, onCreated }) {
+  useLang()
+  const toast = useUI(s => s.toast)
+  const openSheet = useUI(s => s.openSheet)
+  const [name, setName] = useState('')
+  const [pw, setPw] = useState(() => makeInitialPassword(10))
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const submit = async ev => {
+    ev.preventDefault()
+    if (busy) return
+    const n = name.trim()
+    if (!n) { setErr(adminT('Enter a username.')); return }
+    if (!validAdminPw(pw)) { setErr(adminT(PW_RULE_KEY)); return }
+    setBusy(true); setErr(null)
+    try {
+      const r = await api('/api/admin/users/new', { method: 'POST', body: JSON.stringify({ name: n, password: pw }) })
+      onCreated(); close()
+      openSheet(done => <TempPasswordSheet
+        title={adminT('Account created for {0}', r.user.name)}
+        lead={adminT('Give them this username and password. They can change the password anytime in Settings after signing in. This password will not be shown again.')}
+        name={r.user.name} password={r.password} close={done} />, { locked: true })
+    } catch (e) { setErr(e.message || adminT('Failed to load')); toast(e.message || adminT('Failed to load')) }
+    finally { setBusy(false) }
+  }
+  return <form onSubmit={submit} noValidate>
+    <h3>{adminT('New user')}</h3>
+    <div className="adm-lead">{adminT(PW_RULE_KEY)}</div>
+    <input className="field" placeholder={adminT('Username')} aria-label={adminT('Username')} maxLength={40}
+      value={name} onChange={e => setName(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+    <div style={{ height: 8 }} />
+    <div className="row" style={{ gap: 8 }}>
+      <input className="field grow" placeholder={adminT('Initial password')} aria-label={adminT('Initial password')}
+        value={pw} onChange={e => setPw(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+        style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace' }} />
+      <Button type="button" size="sm" icon="reset" onClick={() => setPw(makeInitialPassword(10))}>{adminT('Regenerate')}</Button>
+    </div>
+    {err && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{err}</div>}
+    <div style={{ height: 12 }} />
+    <Button type="submit" variant="primary" disabled={busy}>{adminT('Create user')}</Button>
+  </form>
+}
+
+function RenameUserSheet({ id, current, close, onDone }) {
+  useLang()
+  const toast = useUI(s => s.toast)
+  const [name, setName] = useState(current || '')
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState(null)
+  const submit = async ev => {
+    ev.preventDefault()
+    if (busy) return
+    const n = name.trim()
+    if (!n) { setErr(adminT('Enter a username.')); return }
+    setBusy(true); setErr(null)
+    try {
+      await api('/api/admin/user/rename', { method: 'POST', body: JSON.stringify({ id, name: n }) })
+      toast(adminT('User renamed'))
+      onDone(); close()
+    } catch (e) { setErr(e.message || adminT('Failed to load')) }
+    finally { setBusy(false) }
+  }
+  return <form onSubmit={submit} noValidate>
+    <h3>{adminT('Rename user')}</h3>
+    <input className="field" placeholder={adminT('New username')} aria-label={adminT('New username')} maxLength={40}
+      value={name} onChange={e => setName(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+    {err && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{err}</div>}
+    <div style={{ height: 12 }} />
+    <Button type="submit" variant="primary" disabled={busy}>{adminT('Save')}</Button>
+  </form>
+}
+
 // The one time the reset code is visible. Locked, so a tap beside the sheet cannot lose it
 // before it has been copied or written down.
 function ResetCodeSheet({ name, email, code, expires, close }) {
@@ -124,6 +243,23 @@ function UserDetail({ id, viewerOwner, onChanged, close }) {
       .then(r => { onChanged(); close(); openSheet(done => <ResetCodeSheet name={r.name} email={u.email} code={r.code} expires={r.expires} close={done} />, { locked: true }) })
       .catch(e => toast(e.message)),
   })
+  const resetToRandom = () => confirmSheet({
+    title: adminT('Reset {0} to a random password?', u.name),
+    message: adminT('Their current password stops working now and they are signed out everywhere. A new 10-character random password will be generated and shown once.'),
+    confirmText: adminT('Reset now'),
+    danger: true,
+    onConfirm: () => api('/api/admin/user/password-reset', { method: 'POST', body: JSON.stringify({ id: u.id, direct: true }) })
+      .then(r => {
+        onChanged(); close()
+        openSheet(done => <TempPasswordSheet
+          title={adminT('Password reset for {0}', r.name)}
+          lead={adminT('Give them this new password. Their old password stops working now and they are signed out everywhere. They can change it anytime in Settings. This password will not be shown again.')}
+          name={r.name} password={r.password} close={done} />, { locked: true })
+      })
+      .catch(e => toast(e.message)),
+  })
+  const canRename = !u.admin || u.id === me?.id || viewerOwner
+  const renameUser = () => openSheet(done => <RenameUserSheet id={u.id} current={u.name} close={done} onDone={() => { onChanged(); close() }} />)
   // A recovery code (#584): any admin for a profile that is not an admin, the owner for an admin;
   // the owner's own comes from the server command (recover.js). Not for oneself.
   const canRecover = !u.owner && !u.disabled && u.id !== me?.id && (!u.admin || viewerOwner)
@@ -170,6 +306,7 @@ function UserDetail({ id, viewerOwner, onChanged, close }) {
         <div className="adm-hint">{adminT("There is one owner. Handing it over makes you a regular admin.")}</div>
       </>}
     </>}
+    {canRename && <button className="btn" style={{ margin: '12px 0 4px' }} onClick={renameUser}>{adminT('Rename user')}</button>}
     {!u.admin && <>
       <button className={'btn ' + (u.disabled ? "primary" : "danger")} style={{ margin: '12px 0 4px' }}
         onClick={() => u.disabled ? setDisabled(false)
@@ -196,7 +333,8 @@ function UserDetail({ id, viewerOwner, onChanged, close }) {
       {view && <button className="btn" style={{ marginBottom: 4 }} onClick={exportUser}>{adminT("Download their data")}</button>}
       <div className="adm-hint">{adminT("Deleting removes the account and every trace of its training history from this server.")}</div>
       {pwInstance && <>
-        <button className="btn" style={{ margin: '14px 0 4px' }} onClick={resetPassword}>{adminT('Reset password')}</button>
+        <button className="btn" style={{ margin: '14px 0 4px' }} onClick={resetToRandom}>{adminT('Reset to random password')}</button>
+        <button className="btn" style={{ margin: '8px 0 4px' }} onClick={resetPassword}>{adminT('Reset password')}</button>
         <div className="adm-hint">{u.password
           ? adminT('For a forgotten password: a one-time code lets them choose a new one. Their current password stops working at once.')
           : adminT('No password yet. A one-time code lets them set one. That’s the way back in after losing their only passkey.')}</div>
@@ -438,6 +576,8 @@ export default function Admin() {
   const [inviteOnly, setInviteOnly] = useState(false)
   const [dataView, setDataView] = useState(false)
   const [trainersOn, setTrainersOn] = useState(false)
+  const [pwLogin, setPwLogin] = useState(false)
+  const [regClosed, setRegClosed] = useState(false)
   const [tick, setTick] = useState(0)          // the ↻ button; the activity log listens to it
 
   // A failed load, or an answer without a list, used to leave the page on "Loading…" for good —
@@ -447,7 +587,7 @@ export default function Admin() {
   const loadUsers = () => api('/api/admin/users')
     .then(d => {
       if (!Array.isArray(d?.users)) throw new Error(adminT('The server answered without a list of users.'))
-      setUsers(d.users); setInviteOnly(!!d.invite_only); setDataView(!!d.data_view); setTrainersOn(!!d.trainers); setUsersErr(null)
+      setUsers(d.users); setInviteOnly(!!d.invite_only); setDataView(!!d.data_view); setTrainersOn(!!d.trainers); setPwLogin(!!d.password_login); setRegClosed(!!d.registration_closed); setUsersErr(null)
     })
     .catch(e => setUsersErr(e.message || adminT('Failed to load')))
   const loadInvites = () => api('/api/admin/invites').then(d => setInvites(d.invites)).catch(() => {})
@@ -506,7 +646,7 @@ export default function Admin() {
         page on a box that never enabled it is byte-for-byte the page it was before. */}
     <div ref={coachRef} className="adm-coach-anchor"><AdminCoach /></div>
 
-    <InvitesCard invites={invites} reload={loadInvites} inviteOnly={inviteOnly} />
+    {!regClosed && <InvitesCard invites={invites} reload={loadInvites} inviteOnly={inviteOnly} />}
 
     {/* Sign-in with an identity provider; nothing without OIDC_ISSUER. */}
     <AdminOidc />
@@ -517,7 +657,8 @@ export default function Admin() {
     {trainersOn && <GymsCard users={users || []} tick={tick} />}
 
     <div className="card">
-      <h2 style={{ margin: 0 }}>{adminT('Users')}</h2>
+      <div className="row between"><h2 style={{ margin: 0 }}>{adminT('Users')}</h2>
+        {pwLogin && <Button variant="primary" size="sm" icon="plus" onClick={() => openSheet(close => <CreateUserSheet close={close} onCreated={loadUsers} />)}>{adminT('New user')}</Button>}</div>
       <div className="adm-lead">{adminT('Everyone with a profile on this instance.')}</div>
       <div className="list">
         {(users || []).map(u => <div key={u.id} className="item" onClick={() => openUser(u.id)} style={u.disabled ? { opacity: .55 } : null}>

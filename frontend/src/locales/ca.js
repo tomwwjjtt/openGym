@@ -5504,6 +5504,8 @@ export default {
   "From the week of {0} on: {1}.": "A partir de la setmana del {0}: {1}.",
   "Generous": "Generosa",
   "Super generous": "Molt generosa",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Com a mínim 10 caràcters, amb dígits, lletres majúscules i minúscules i signes de puntuació (almenys 1 majúscula i 1 signe de puntuació).",
+  "Registration is closed. Ask an admin to create your account.": "El registre està tancat. Demana a un administrador que creï el teu compte.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Sense proteccions. Encara que saltis diverses setmanes seguides, la ratxa no es trenca mai.",
   "Gentle": "Flexible",
   "How forgiving should your week streak be?": "Com de flexible vols que sigui la ratxa setmanal?",

@@ -4273,6 +4273,8 @@ export default {
   "From the week of {0} on: {1}.": "З тижня {0}: {1}.",
   "Generous": "Щедре",
   "Super generous": "Надщедре",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "Щонайменше 10 символів: цифри, малі та великі літери і розділові знаки (мінімум 1 велика літера та 1 розділовий знак).",
+  "Registration is closed. Ask an admin to create your account.": "Реєстрацію закрито. Попросіть адміністратора створити ваш обліковий запис.",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Без заморозок. Скільки б тижнів поспіль не було пропущено, серія ніколи не перерветься.",
   "Gentle": "М'яке",
   "How forgiving should your week streak be?": "Наскільки поблажливою буде твоя тижнева серія?",

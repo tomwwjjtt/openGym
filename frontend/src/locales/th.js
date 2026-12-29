@@ -4287,6 +4287,8 @@ export default {
   "From the week of {0} on: {1}.": "ตั้งแต่สัปดาห์ของ {0}: {1}",
   "Generous": "ใจกว้าง",
   "Super generous": "ใจกว้างสุดๆ",
+  "At least 10 characters, with digits, uppercase and lowercase letters, and punctuation (at least 1 uppercase letter and 1 punctuation mark).": "อย่างน้อย 10 ตัวอักษร ประกอบด้วยตัวเลข ตัวพิมพ์ใหญ่ ตัวพิมพ์เล็ก และเครื่องหมายวรรคตอน (ต้องมีตัวพิมพ์ใหญ่อย่างน้อย 1 ตัว และเครื่องหมายวรรคตอนอย่างน้อย 1 ตัว)",
+  "Registration is closed. Ask an admin to create your account.": "ปิดการลงทะเบียนด้วยตนเองแล้ว โปรดให้ผู้ดูแลระบบสร้างบัญชีให้คุณ",
   "No freezes. Miss any number of weeks in a row and the streak never breaks.": "ไม่แจกตัวหยุด ไม่ว่าจะพลาดติดต่อกันกี่สัปดาห์ สถิติต่อเนื่องก็จะไม่ขาด",
   "Gentle": "นุ่มนวล",
   "How forgiving should your week streak be?": "อยากให้สถิติรายสัปดาห์ผ่อนปรนแค่ไหน?",

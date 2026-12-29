@@ -172,13 +172,31 @@ const STEMS = new Set([
   'superman', 'batman', 'master', 'shadow', 'trustno', 'abc', 'abcdef', 'secret', 'login'
 ]);
 
+// Must consist of digits, ASCII uppercase/lowercase letters, and punctuation/symbols (no whitespace),
+// with at least 1 digit, 1 lowercase letter, 1 uppercase letter, and 1 punctuation/symbol character.
+const ALLOWED_CHARS_RE = /^[A-Za-z0-9\p{P}\p{S}]+$/u;
+const HAS_DIGIT_RE = /[0-9]/;
+const HAS_LOWER_RE = /[a-z]/;
+const HAS_UPPER_RE = /[A-Z]/;
+const HAS_PUNCT_RE = /[\p{P}\p{S}]/u;
+
+export function passwordFormatProblem(pw) {
+  if (typeof pw !== 'string') return 'too-short';
+  const s = normalize(pw);
+  const len = [...s].length;
+  if (len < MIN_LENGTH) return 'too-short';
+  if (len > MAX_LENGTH) return 'too-long';
+  if (!ALLOWED_CHARS_RE.test(s) || !HAS_DIGIT_RE.test(s) || !HAS_LOWER_RE.test(s) || !HAS_UPPER_RE.test(s) || !HAS_PUNCT_RE.test(s)) {
+    return 'weak-password';
+  }
+  return null;
+}
+
 /** Why a password may not be used, as a short code the client translates — or null. `name` is
  *  the profile name it will sign in with: that name plus a few digits is not a password. */
 export function passwordProblem(pw, name) {
-  if (typeof pw !== 'string') return 'too-short';
-  const len = passwordLength(pw);
-  if (len < MIN_LENGTH) return 'too-short';
-  if (len > MAX_LENGTH) return 'too-long';
+  const fmt = passwordFormatProblem(pw);
+  if (fmt) return fmt;
   const low = normalize(pw).toLowerCase();
   if (new Set(low).size <= 2) return 'too-common';          // "aaaaaaaaaa", "abababababab"
   if (COMMON.has(low)) return 'too-common';
@@ -188,6 +206,28 @@ export function passwordProblem(pw, name) {
   const n = nameKey(name);
   if (n.length >= 3 && stem === n) return 'too-common';       // "ana.2024.2024"
   return null;
+}
+
+const PW_UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PW_LOWER = 'abcdefghijkmnopqrstuvwxyz';
+const PW_DIGIT = '23456789';
+const PW_PUNCT = '!@#$%&*?+-=';
+const PW_ALL = PW_UPPER + PW_LOWER + PW_DIGIT + PW_PUNCT;
+const pickChar = pool => pool[crypto.randomInt(pool.length)];
+
+/** Generates a random password (default 10 chars) guaranteed to satisfy passwordProblem(). */
+export function makeRandomPassword(name = '', len = MIN_LENGTH) {
+  const size = Math.max(MIN_LENGTH, len);
+  for (;;) {
+    const chars = [pickChar(PW_UPPER), pickChar(PW_LOWER), pickChar(PW_DIGIT), pickChar(PW_PUNCT)];
+    while (chars.length < size) chars.push(pickChar(PW_ALL));
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = crypto.randomInt(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    const pw = chars.join('');
+    if (!passwordProblem(pw, name)) return pw;
+  }
 }
 
 /* ----------------------------------------------------------------- reset codes -------------
