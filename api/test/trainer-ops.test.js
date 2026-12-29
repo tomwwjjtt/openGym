@@ -225,6 +225,10 @@ test('streak weeks follow the freeze rule; missed days skip excused ones', () =>
   assert.equal(streakWeeks({ ...S, streakRule: { rule: 'off' } }, '2026-11-05'), 1);
   // Not retroactive: the missed week was judged by `generous`, in force then, so it stays covered.
   assert.equal(streakWeeks({ ...S, streakRule: { rule: 'off', since: '2026-11-02', history: [{ rule: 'generous', since: null }] } }, '2026-11-05'), 5);
+  // Relaxed: no freezes issued, and any number of consecutive missed weeks never breaks the streak.
+  const R = { workouts: ['2026-09-28', '2026-10-05', '2026-11-02'].map(d => ({ d })) };
+  assert.equal(streakWeeks({ ...R, streakRule: { rule: 'relaxed' } }, '2026-11-05'), 3);
+  assert.equal(streakWeeks({ ...R, streakRule: { rule: 'off', since: '2026-11-02', history: [{ rule: 'relaxed', since: null }] } }, '2026-11-05'), 3);
   const P = { routines: [{ id: 'r', name: 'x', ex: [] }], week: { 2: 'r', 3: 'r' }, workouts: [], dayNotes: { '2026-11-03': { tag: 'sick' } } };
   assert.deepEqual(missedDays(P, '2026-11-05'), ['2026-11-04']);   // Tuesday has a sick note
   assert.deepEqual(missedDays(P, '2026-11-05', 9), ['2026-11-04', '2026-10-28', '2026-10-27']);

@@ -5503,6 +5503,8 @@ export default {
   "From now on: {0}.": "A partir d'ara: {0}.",
   "From the week of {0} on: {1}.": "A partir de la setmana del {0}: {1}.",
   "Generous": "Generosa",
+  "Super generous": "Molt generosa",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Sense proteccions. Encara que saltis diverses setmanes seguides, la ratxa no es trenca mai.",
   "Gentle": "Flexible",
   "How forgiving should your week streak be?": "Com de flexible vols que sigui la ratxa setmanal?",
   "How strict should your streak be?": "Com d'estricta vols que sigui la ratxa?",

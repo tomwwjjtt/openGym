@@ -4354,6 +4354,8 @@ export default {
   "From now on: {0}.": "এখন থেকে: {0}।",
   "From the week of {0} on: {1}.": "{0}-এর সপ্তাহ থেকে: {1}।",
   "Generous": "উদার",
+  "Super generous": "খুবই উদার",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "কোনো ফ্রিজ নেই। পরপর যত সপ্তাহই বাদ পড়ুক, স্ট্রিক কখনো ভাঙবে না।",
   "Gentle": "নরম",
   "How forgiving should your week streak be?": "আপনার সাপ্তাহিক স্ট্রিক কতটা ক্ষমাশীল হবে?",
   "How strict should your streak be?": "আপনার স্ট্রিক কতটা কড়া হবে?",

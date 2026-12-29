@@ -4240,6 +4240,8 @@ export default {
   "From now on: {0}.": "Mulai sekarang: {0}.",
   "From the week of {0} on: {1}.": "Mulai minggu {0}: {1}.",
   "Generous": "Longgar",
+  "Super generous": "Sangat longgar",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Tanpa freeze. Lewatkan berapa minggu berturut-turut pun, streak tidak akan pernah putus.",
   "Gentle": "Lembut",
   "How forgiving should your week streak be?": "Seberapa pemaaf streak mingguanmu?",
   "How strict should your streak be?": "Seberapa ketat streak kamu?",

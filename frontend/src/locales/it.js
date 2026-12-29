@@ -4279,6 +4279,8 @@ export default {
   "From now on: {0}.": "Da ora in poi: {0}.",
   "From the week of {0} on: {1}.": "Dalla settimana del {0}: {1}.",
   "Generous": "Generosa",
+  "Super generous": "Super generosa",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Niente congelamenti. Anche saltando più settimane di fila, la serie non si interrompe mai.",
   "Gentle": "Morbida",
   "How forgiving should your week streak be?": "Quanto vuoi che sia indulgente la tua serie settimanale?",
   "How strict should your streak be?": "Quanto vuoi che sia severa la tua serie?",

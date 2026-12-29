@@ -4286,6 +4286,8 @@ export default {
   "From now on: {0}.": "ตั้งแต่ตอนนี้: {0}",
   "From the week of {0} on: {1}.": "ตั้งแต่สัปดาห์ของ {0}: {1}",
   "Generous": "ใจกว้าง",
+  "Super generous": "ใจกว้างสุดๆ",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "ไม่แจกตัวหยุด ไม่ว่าจะพลาดติดต่อกันกี่สัปดาห์ สถิติต่อเนื่องก็จะไม่ขาด",
   "Gentle": "นุ่มนวล",
   "How forgiving should your week streak be?": "อยากให้สถิติรายสัปดาห์ผ่อนปรนแค่ไหน?",
   "How strict should your streak be?": "อยากให้สถิติเข้มงวดแค่ไหน?",

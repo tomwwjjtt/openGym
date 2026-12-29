@@ -4275,6 +4275,8 @@ export default {
   "From now on: {0}.": "Bundan sonra: {0}.",
   "From the week of {0} on: {1}.": "{0} haftasından itibaren: {1}.",
   "Generous": "Cömert",
+  "Super generous": "Çok cömert",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Dondurma yok. Arka arkaya kaç hafta kaçırırsan kaçır, seri asla bozulmaz.",
   "Gentle": "Yumuşak",
   "How forgiving should your week streak be?": "Haftalık serin ne kadar affedici olsun?",
   "How strict should your streak be?": "Serin ne kadar katı olsun?",

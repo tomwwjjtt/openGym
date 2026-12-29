@@ -4330,6 +4330,8 @@ export default {
   "From now on: {0}.": "من الآن: {0}.",
   "From the week of {0} on: {1}.": "ابتداءً من أسبوع {0}: {1}.",
   "Generous": "سخية",
+  "Super generous": "سخية جدًا",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "بلا تجميد. حتى لو فاتتك عدة أسابيع متتالية فلن تنقطع السلسلة أبدًا.",
   "Gentle": "لطيفة",
   "How forgiving should your week streak be?": "ما مدى تسامح سلسلتك الأسبوعية؟",
   "How strict should your streak be?": "ما مدى صرامة سلسلتك؟",

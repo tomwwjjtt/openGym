@@ -4275,6 +4275,8 @@ export default {
   "From now on: {0}.": "अब से: {0}।",
   "From the week of {0} on: {1}.": "{0} वाले हफ़्ते से: {1}।",
   "Generous": "उदार",
+  "Super generous": "बेहद उदार",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "कोई फ़्रीज़ नहीं। लगातार कितने भी हफ़्ते छूट जाएँ, स्ट्रीक कभी नहीं टूटेगी।",
   "Gentle": "नरम",
   "How forgiving should your week streak be?": "आपकी साप्ताहिक स्ट्रीक कितनी नरम हो?",
   "How strict should your streak be?": "आपकी स्ट्रीक कितनी सख़्त हो?",

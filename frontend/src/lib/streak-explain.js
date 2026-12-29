@@ -8,11 +8,12 @@ import { todayISO, fmtDate } from './format.ts'
 import { STREAK_RULES, streakRuleOf } from './streak-rule.js'
 
 /** A rule's name and what it does, for the pickers and the how-to. */
-export const ruleLabel = r => ({ off: t('No freezes'), gentle: t('Gentle'), generous: t('Generous') }[r] || t('Generous'))
+export const ruleLabel = r => ({ off: t('No freezes'), gentle: t('Gentle'), generous: t('Generous'), relaxed: t('Super generous') }[r] || t('Generous'))
 export const ruleDesc = r => ({
   off: t('Every week counts. Miss one and the streak starts over.'),
   gentle: t('Bank 1 freeze, earned every 4 trained weeks. Two missed weeks in a row end the streak.'),
   generous: t('Bank up to 2 freezes, one every 4 trained weeks. Even two missed weeks in a row can be covered.'),
+  relaxed: t('No freezes. Miss any number of weeks in a row and the streak never breaks.'),
 }[r] || '')
 
 /** "From now on: Gentle." with what it means for the weeks already counted. */
@@ -52,7 +53,9 @@ export function explainWeek (entry) {
     }[entry.tag] || t('You were travelling, so this week is excused. The streak kept going and no freeze was spent.'))
     case 'frozen': return t('No workout, so a freeze covered it. The streak kept going, but this week adds nothing to the count.')
     case 'broke': return entry.rule === 'off' ? t('No workout, and your rule has no freezes, so the streak started over.') : t('No workout and no freeze left, so the streak started over.')
-    case 'missed': return t('No workout this week.')
+    case 'missed': return entry.rule === 'relaxed' && entry.run > 0
+      ? t('No workout this week.') + ' ' + t('No freezes. Miss any number of weeks in a row and the streak never breaks.')
+      : t('No workout this week.')
     case 'open': return t('Still open. One workout and it counts.')
     default: return ''
   }
@@ -60,6 +63,7 @@ export function explainWeek (entry) {
 
 /** The line beside the freeze chips: how the next freeze is earned, or that the bank is full. */
 export function freezeLine (info) {
+  if (info.rule === 'relaxed') return t('No freezes. Miss any number of weeks in a row and the streak never breaks.')
   const max = info.max ?? FREEZE_MAX
   if (!max) return t('No freezes on your rule. Every week counts.')
   if (info.freezes >= max) return t('Freezes full. A missed week uses one, no harm done.')

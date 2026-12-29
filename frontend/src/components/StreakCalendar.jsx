@@ -72,10 +72,12 @@ export function StreakHowTo ({ onDone, rule = 'generous' }) {
       <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="on" /></span>{t('Every week with at least one workout adds one.')}</li>
       {rule === 'off'
         ? <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="missed" /></span>{t('No freezes on your rule: a week without a workout starts it over.')}</li>
-        : <>
-          <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="frozen" /></span>{rule === 'gentle' ? t('Every 4th week you train earns a freeze. You can bank 1.') : t('Every 4th week you train earns a freeze. You can bank 2.')}</li>
-          <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="missed" /></span>{rule === 'gentle' ? t('Miss a week and a freeze covers it: the streak keeps going, that week just adds nothing. Two missed weeks in a row, and it starts over.') : t('Miss a week and a freeze covers it: the streak keeps going, that week just adds nothing. No freeze left, and it starts over.')}</li>
-        </>}
+        : rule === 'relaxed'
+          ? <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="missed" /></span>{t('No freezes. Miss any number of weeks in a row and the streak never breaks.')}</li>
+          : <>
+            <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="frozen" /></span>{rule === 'gentle' ? t('Every 4th week you train earns a freeze. You can bank 1.') : t('Every 4th week you train earns a freeze. You can bank 2.')}</li>
+            <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="missed" /></span>{rule === 'gentle' ? t('Miss a week and a freeze covers it: the streak keeps going, that week just adds nothing. Two missed weeks in a row, and it starts over.') : t('Miss a week and a freeze covers it: the streak keeps going, that week just adds nothing. No freeze left, and it starts over.')}</li>
+          </>}
       <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="excused" /></span>{t('Sick or travelling? Mark a day of that week with a day note and the week is excused, no freeze spent (a few times a year).')}</li>
       <li><span className="wk-legend-g" aria-hidden="true"><MarkGlyph s="open" /></span>{t('This week stays open until it ends. No pressure yet.')}</li>
     </ul>

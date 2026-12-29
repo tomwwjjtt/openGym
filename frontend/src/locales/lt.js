@@ -4273,6 +4273,8 @@ export default {
   "From now on: {0}.": "Nuo dabar: {0}.",
   "From the week of {0} on: {1}.": "Nuo {0} savaitės: {1}.",
   "Generous": "Dosni",
+  "Super generous": "Itin dosni",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Be užšaldymų. Kad ir kiek savaičių iš eilės praleistumėte, serija niekada nenutrūksta.",
   "Gentle": "Švelni",
   "How forgiving should your week streak be?": "Kiek atlaidi turėtų būti jūsų savaičių serija?",
   "How strict should your streak be?": "Kiek griežta turėtų būti jūsų serija?",

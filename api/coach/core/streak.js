@@ -22,8 +22,9 @@ export const STREAK_RULES = {
   off: { every: 4, max: 0 },
   gentle: { every: 4, max: 1 },
   generous: { every: 4, max: 2 },
+  relaxed: { every: 4, max: 0, keep: true },
 };
-export const RULE_IDS = ['off', 'gentle', 'generous'];
+export const RULE_IDS = ['off', 'gentle', 'generous', 'relaxed'];
 export const LEGACY_RULE = 'generous';
 export const NEW_PROFILE_RULE = 'gentle';
 export const HISTORY_MAX = 24;
@@ -158,6 +159,8 @@ export function streakWalk(S, today, { log = null, weekKey = weekKeyOf } = {}) {
       if (run > 0 && excusable.has(wk) && used < excuseCap) {
         // Out of your hands: carried, nothing spent, nothing added.
         usedIn.set(year, used + 1); excused.push(wk); s = 'excused'; why = excusable.get(wk);
+      } else if (STREAK_RULES[rule].keep) {
+        s = 'missed';
       } else if (freezes > 0) { freezes--; frozen.push(wk); s = 'frozen'; } else { s = run > 0 ? 'broke' : 'missed'; run = 0; earned = 0; freezes = 0; frozen = []; excused = []; }
     }
     if (run > best) best = run;

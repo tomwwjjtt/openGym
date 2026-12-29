@@ -4278,6 +4278,8 @@ export default {
   "From now on: {0}.": "Mostantól: {0}.",
   "From the week of {0} on: {1}.": "A(z) {0} hetétől: {1}.",
   "Generous": "Nagyvonalú",
+  "Super generous": "Rendkívül nagyvonalú",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Nincs fagyasztó. Akárhány hetet hagysz ki egymás után, a sorozat sosem szakad meg.",
   "Gentle": "Kíméletes",
   "How forgiving should your week streak be?": "Mennyire legyen elnéző a heti sorozatod?",
   "How strict should your streak be?": "Mennyire legyen szigorú a sorozatod?",

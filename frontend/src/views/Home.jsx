@@ -39,6 +39,7 @@ import { DeloadCard } from '../components/DeloadCard.jsx'
 import RecoveryHint from '../components/RecoveryHint.jsx'
 import { FastingLine } from '../components/SisterApps.jsx'
 import { ChallengesCard } from '../components/Challenges.jsx'
+import HomeMuscleCard from '../components/HomeMuscleCard.jsx'
 import { MeasurementsCard } from '../components/MeasurementsCard.jsx'
 import { isOn } from '../lib/modules.js'
 import { Arranged, CustomizeLink } from '../components/PageLayout.jsx'
@@ -291,6 +292,8 @@ export default function Home() {
       { id: 'deload', node: <DeloadCard S={S} /> },
       // This month's three challenges and how far you are (lib/challenges.js).
       { id: 'challenges', node: <ChallengesCard S={S} /> },
+      // Front and back muscle status map (green ready, yellow recovering, red fatigued).
+      { id: 'muscles', node: <HomeMuscleCard S={S} /> },
       // Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
       // arrival at the gym; folds away per user via the "Gym check-in" switch in Settings.
       { id: 'checkin', node: on('checkin') && (

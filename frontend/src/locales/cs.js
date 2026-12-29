@@ -4241,6 +4241,8 @@ export default {
   "From now on: {0}.": "Odteď: {0}.",
   "From the week of {0} on: {1}.": "Od týdne {0}: {1}.",
   "Generous": "Štědré",
+  "Super generous": "Velmi štědré",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Bez zmrazení. Vynech libovolný počet týdnů v řadě a série se nikdy nepřeruší.",
   "Gentle": "Mírné",
   "How forgiving should your week streak be?": "Jak shovívavá má být tvoje týdenní série?",
   "How strict should your streak be?": "Jak přísná má být tvoje série?",

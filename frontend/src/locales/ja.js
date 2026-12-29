@@ -4226,6 +4226,8 @@ export default {
   "From now on: {0}.": "今後のルール：{0}。",
   "From the week of {0} on: {1}.": "{0}の週以降：{1}。",
   "Generous": "ゆるめ",
+  "Super generous": "超ゆるめ",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "フリーズは付与されません。何週連続で休んでも連続記録は途切れません。",
   "Gentle": "やさしめ",
   "How forgiving should your week streak be?": "週の連続記録は、どのくらい寛容にしますか？",
   "How strict should your streak be?": "連続記録は、どのくらい厳しくしますか？",

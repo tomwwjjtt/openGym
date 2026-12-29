@@ -61,11 +61,11 @@ describe('a new profile picks once', () => {
     useStore.getState().update(s => { s.streakRuleAsk = true })
     const el = mount(<StreakRuleWelcome />)
     expect(el.querySelector('[data-rule="gentle"]').getAttribute('aria-checked')).toBe('true')
-    expect(el.querySelectorAll('[role="radio"]')).toHaveLength(3)
-    act(() => el.querySelector('[data-rule="off"]').click())
+    expect(el.querySelectorAll('[role="radio"]')).toHaveLength(4)
+    act(() => el.querySelector('[data-rule="relaxed"]').click())
     act(() => [...el.querySelectorAll('button')].find(b => b.textContent === 'Save').click())
     const S = useStore.getState().S
-    expect(S.streakRule).toEqual({ rule: 'off', since: null, history: [] })
+    expect(S.streakRule).toEqual({ rule: 'relaxed', since: null, history: [] })
     expect(S.streakRuleAsk).toBeUndefined()
   })
 })
@@ -77,6 +77,9 @@ describe('the words follow the rule', () => {
     const off = mount(<StreakHowTo rule="off" />).textContent
     expect(off).toMatch(/No freezes on your rule/)
     expect(off).not.toMatch(/bank/)
+    const relaxed = mount(<StreakHowTo rule="relaxed" />).textContent
+    expect(relaxed).toMatch(/No freezes\. Miss any number of weeks in a row and the streak never breaks\./)
+    expect(relaxed).not.toMatch(/bank/)
   })
 
   it('a week judged by a later pick says from when', () => {

@@ -4275,6 +4275,8 @@ export default {
   "From now on: {0}.": "从现在起：{0}。",
   "From the week of {0} on: {1}.": "从 {0} 那周起：{1}。",
   "Generous": "宽松",
+  "Super generous": "超级宽松",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "不发送冻结卡，不管连续漏掉几周，连续记录都不会断。",
   "Gentle": "温和",
   "How forgiving should your week streak be?": "你的每周连续记录要多宽容？",
   "How strict should your streak be?": "你的连续记录要多严格？",

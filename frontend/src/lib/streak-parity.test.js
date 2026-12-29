@@ -40,7 +40,7 @@ describe('streak parity: server and app', () => {
 
   it('agrees on 400 random profiles (weeks, gaps, rule switches, Sunday starts, future dates)', () => {
     const rand = rng(146)
-    const rules = ['off', 'gentle', 'generous']
+    const rules = ['off', 'gentle', 'generous', 'relaxed']
     for (let n = 0; n < 400; n++) {
       const today = day('2026-11-05', -Math.floor(rand() * 400))
       const S = { weekStart: rand() < 0.3 ? 0 : 1, workouts: [] }
@@ -49,8 +49,8 @@ describe('streak parity: server and app', () => {
       if (rand() < 0.8) {
         const picks = 1 + Math.floor(rand() * 4)
         const starts = Array.from({ length: picks }, () => day(today, -Math.floor(rand() * span * 7))).sort()
-        if (rand() < 0.3) setStreakRule(S, rules[Math.floor(rand() * 3)], starts[0], { always: true })
-        for (const at of starts) setStreakRule(S, rules[Math.floor(rand() * 3)], at)
+        if (rand() < 0.3) setStreakRule(S, rules[Math.floor(rand() * rules.length)], starts[0], { always: true })
+        for (const at of starts) setStreakRule(S, rules[Math.floor(rand() * rules.length)], at)
       }
       const app = streakInfo(S, today).current
       const server = streakWeeks(S, today)

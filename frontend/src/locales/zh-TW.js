@@ -4268,6 +4268,8 @@ export default {
   "From now on: {0}.": "從現在起：{0}。",
   "From the week of {0} on: {1}.": "從 {0} 那週起：{1}。",
   "Generous": "寬鬆",
+  "Super generous": "超級寬鬆",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "不發送凍結卡，不管連續漏掉幾週，連續紀錄都不會斷。",
   "Gentle": "溫和",
   "How forgiving should your week streak be?": "你的每週連續紀錄要多寬容？",
   "How strict should your streak be?": "你的連續紀錄要多嚴格？",

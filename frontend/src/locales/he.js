@@ -4222,6 +4222,8 @@ export default {
   "From now on: {0}.": "מעכשיו: {0}.",
   "From the week of {0} on: {1}.": "החל משבוע {0}: {1}.",
   "Generous": "נדיב",
+  "Super generous": "נדיב במיוחד",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "בלי הקפאות. גם אם תדלג על כמה שבועות ברציפות, הרצף לעולם לא יישבר.",
   "Gentle": "מתון",
   "How forgiving should your week streak be?": "כמה סלחני יהיה רצף השבועות שלך?",
   "How strict should your streak be?": "כמה קפדני יהיה הרצף שלך?",

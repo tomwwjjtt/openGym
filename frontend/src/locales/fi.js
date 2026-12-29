@@ -4222,6 +4222,8 @@ export default {
   "From now on: {0}.": "Tästä lähtien: {0}.",
   "From the week of {0} on: {1}.": "Viikosta {0} alkaen: {1}.",
   "Generous": "Reilu",
+  "Super generous": "Erittäin reilu",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Ei jäädytyksiä. Vaikka väliin jäisi kuinka monta viikkoa tahansa, putki ei katkea koskaan.",
   "Gentle": "Lempeä",
   "How forgiving should your week streak be?": "Kuinka salliva viikkoputkesi tulisi olla?",
   "How strict should your streak be?": "Kuinka tiukka putkesi tulisi olla?",

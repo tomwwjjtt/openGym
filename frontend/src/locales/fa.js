@@ -4241,6 +4241,8 @@ export default {
   "From now on: {0}.": "از حالا: {0}.",
   "From the week of {0} on: {1}.": "از هفتهٔ {0}: {1}.",
   "Generous": "سخاوتمند",
+  "Super generous": "بسیار سخاوتمند",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "بدون یخ‌زدگی. هر چند هفته پیاپی هم که تمرین نکنی، زنجیره هرگز قطع نمی‌شود.",
   "Gentle": "ملایم",
   "How forgiving should your week streak be?": "زنجیرهٔ هفتگی‌ات چقدر بخشنده باشد؟",
   "How strict should your streak be?": "زنجیره‌ات چقدر سخت‌گیر باشد؟",

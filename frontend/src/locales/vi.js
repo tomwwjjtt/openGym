@@ -4241,6 +4241,8 @@ export default {
   "From now on: {0}.": "Từ giờ: {0}.",
   "From the week of {0} on: {1}.": "Từ tuần {0}: {1}.",
   "Generous": "Rộng rãi",
+  "Super generous": "Siêu rộng rãi",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Không cấp lượt đóng băng. Dù nghỉ liên tiếp bao nhiêu tuần, chuỗi cũng không bao giờ đứt.",
   "Gentle": "Nhẹ nhàng",
   "How forgiving should your week streak be?": "Chuỗi tuần của bạn nên dễ tính đến mức nào?",
   "How strict should your streak be?": "Chuỗi của bạn nên nghiêm đến mức nào?",

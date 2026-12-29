@@ -43,8 +43,21 @@ describe('each rule', () => {
     expect(log.get(wk(4))).toMatchObject({ s: 'broke', rule: 'off' })
   })
 
+  it('relaxed: no freezes issued, and any number of missed weeks in a row never breaks the streak', () => {
+    const log = new Map()
+    const got = streakInfo(prof([0, 1, 2, 3, 8], rule('relaxed')), at(8), log)
+    expect(got.current).toBe(5)
+    expect(got.freezes).toBe(0); expect(got.max).toBe(0); expect(got.toNextFreeze).toBe(0)
+    expect(got.frozen).toEqual([])
+    expect(got.rule).toBe('relaxed')
+    for (const k of [4, 5, 6, 7]) expect(log.get(wk(k))).toMatchObject({ s: 'missed', rule: 'relaxed', run: 4, bank: 0 })
+    // Switching to relaxed trims any previously banked freezes to 0 without losing the streak.
+    const switched = streakInfo(prof([0, 1, 2, 3, 4], rule('relaxed', wk(4), [{ rule: 'generous', since: null }])), at(4))
+    expect(switched.freezes).toBe(0); expect(switched.max).toBe(0); expect(switched.current).toBe(5)
+  })
+
   it('the current week stays open under every rule', () => {
-    for (const r of ['off', 'gentle', 'generous']) {
+    for (const r of ['off', 'gentle', 'generous', 'relaxed']) {
       const got = streakInfo(prof([0, 1, 2], rule(r)), at(3))
       expect(got.current).toBe(3)
       expect(got.thisWeekDone).toBe(false)

@@ -4275,6 +4275,8 @@ export default {
   "From now on: {0}.": "이제부터: {0}.",
   "From the week of {0} on: {1}.": "{0} 주부터: {1}.",
   "Generous": "넉넉하게",
+  "Super generous": "아주 넉넉하게",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "동결권이 지급되지 않아요. 몇 주 연속으로 쉬어도 연속 기록이 끊기지 않아요.",
   "Gentle": "부드럽게",
   "How forgiving should your week streak be?": "주간 연속 기록을 얼마나 너그럽게 할까요?",
   "How strict should your streak be?": "연속 기록을 얼마나 엄격하게 할까요?",

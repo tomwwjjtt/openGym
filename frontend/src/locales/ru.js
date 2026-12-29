@@ -4279,6 +4279,8 @@ export default {
   "From now on: {0}.": "Теперь: {0}.",
   "From the week of {0} on: {1}.": "С недели {0}: {1}.",
   "Generous": "Щедрое",
+  "Super generous": "Суперщедрое",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Без заморозок. Сколько бы недель подряд ни было пропущено, серия никогда не прервётся.",
   "Gentle": "Мягкое",
   "How forgiving should your week streak be?": "Насколько снисходительной будет твоя недельная серия?",
   "How strict should your streak be?": "Насколько строгой будет твоя серия?",

@@ -4231,6 +4231,8 @@ export default {
   "From now on: {0}.": "Fra nu af: {0}.",
   "From the week of {0} on: {1}.": "Fra ugen {0} og frem: {1}.",
   "Generous": "Generøs",
+  "Super generous": "Ekstra generøs",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Ingen frysninger. Spring et hvilket som helst antal uger over i træk, uden at din stime brydes.",
   "Gentle": "Mild",
   "How forgiving should your week streak be?": "Hvor tilgivende skal din ugestreak være?",
   "How strict should your streak be?": "Hvor streng skal din streak være?",

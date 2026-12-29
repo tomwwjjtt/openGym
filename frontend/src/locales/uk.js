@@ -4272,6 +4272,8 @@ export default {
   "From now on: {0}.": "Відтепер: {0}.",
   "From the week of {0} on: {1}.": "З тижня {0}: {1}.",
   "Generous": "Щедре",
+  "Super generous": "Надщедре",
+  "No freezes. Miss any number of weeks in a row and the streak never breaks.": "Без заморозок. Скільки б тижнів поспіль не було пропущено, серія ніколи не перерветься.",
   "Gentle": "М'яке",
   "How forgiving should your week streak be?": "Наскільки поблажливою буде твоя тижнева серія?",
   "How strict should your streak be?": "Наскільки суворою буде твоя серія?",

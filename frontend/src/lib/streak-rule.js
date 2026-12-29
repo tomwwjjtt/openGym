@@ -4,6 +4,7 @@
 //   gentle    one freeze in the bank, earned every 4th trained week; so two missed weeks in a
 //             row always end the streak
 //   generous  up to two freezes, one every 4th trained week (the rule until 1.4.5)
+//   relaxed   no freezes issued; miss any number of weeks in a row and the streak never breaks
 //
 // Stored as S.streakRule = { rule, since, history }:
 //   rule     the rule in force now

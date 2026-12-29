@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { streakInfo } from './streak.ts'
 import { isoOf } from './format.ts'
-import { streakWeeks, explainWeek, freezeLine } from './streak-explain.js'
+import { streakWeeks, explainWeek, freezeLine, ruleLabel, ruleDesc } from './streak-explain.js'
 
 const day = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d) }
 const wk = k => day('2026-08-17', 7 * k)
@@ -46,6 +46,8 @@ describe('the words', () => {
     expect(explainWeek({ s: 'frozen' })).toMatch(/freeze covered it.*adds nothing to the count/)
     expect(explainWeek({ s: 'broke' })).toMatch(/started over/)
     expect(explainWeek({ s: 'missed' })).toBe('No workout this week.')
+    expect(explainWeek({ s: 'missed', rule: 'relaxed', run: 0 })).toBe('No workout this week.')
+    expect(explainWeek({ s: 'missed', rule: 'relaxed', run: 4 })).toBe('No workout this week. No freezes. Miss any number of weeks in a row and the streak never breaks.')
     expect(explainWeek({ s: 'open' })).toMatch(/One workout and it counts/)
     expect(explainWeek(null)).toBe('')
   })
@@ -54,6 +56,9 @@ describe('the words', () => {
     expect(freezeLine({ freezes: 2, toNextFreeze: 0 })).toMatch(/Freezes full/)
     expect(freezeLine({ freezes: 0, toNextFreeze: 1 })).toBe('One more week with a workout earns a freeze.')
     expect(freezeLine({ freezes: 1, toNextFreeze: 3 })).toBe('3 more weeks with a workout earn a freeze.')
+    expect(ruleLabel('relaxed')).toBe('Super generous')
+    expect(ruleDesc('relaxed')).toBe('No freezes. Miss any number of weeks in a row and the streak never breaks.')
+    expect(freezeLine({ rule: 'relaxed', max: 0, freezes: 0 })).toBe('No freezes. Miss any number of weeks in a row and the streak never breaks.')
   })
 })
 
