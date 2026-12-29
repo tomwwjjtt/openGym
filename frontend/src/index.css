@@ -760,6 +760,7 @@ h4.sec{
   border-top:var(--hair) solid var(--sep-op);
 }
 :root[data-theme="light"] #tabbar{background:rgba(249,249,251,.94)}
+.tabbar-brand{display:none}
 /* 11px: the minimum text size Apple's HIG gives for iOS (11 pt) */
 #tabbar button{
   flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -3517,43 +3518,138 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
   :root[data-theme="light"] .today-row:hover{background:var(--surface-3);background:color-mix(in srgb,var(--surface-2),var(--surface-3) 85%)}
 }
 
+@media (hover:hover) and (pointer:fine){
+  #tabbar button:not(.start):not(.on):hover{background:var(--surface);color:var(--label)}
+  #tabbar button.start:hover,.btn:not(.ghost):not(.plain):not(:disabled):hover{filter:brightness(1.06)}
+  .btn.ghost:not(:disabled):hover,.btn.plain:not(:disabled):hover{background:var(--surface)}
+  .item:not(.tap-host):hover,.item.tap-host:has(.tap-main:hover),.lrow.tap:hover,.wday:hover{background:var(--surface-2)}
+  .iconbtn:not(:disabled):hover,.chip:not(.on):hover{background:var(--surface-2)}
+  .card.tappable:hover,.card.tap-host:has(.tap-main:hover),.fold-h:hover{box-shadow:inset 0 0 0 1px var(--sep-op)}
+}
+@keyframes sheet-desktop-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+
 /* --------------------------------------------------- desktop (≥1000px) --- */
 .cols{display:block}
 @media (min-width:1000px){
-  #app{max-width:1080px;padding-top:calc(var(--conn) + 32px);padding-bottom:calc(128px + var(--sab))}
-  .conn-row{max-width:640px}   /* the width of the .narrow pages below it */
-  body.resting #app{padding-bottom:calc(220px + var(--sab))}
-  body.no-tabbar #app{padding-bottom:calc(40px + var(--sab))}
-  body.no-tabbar.resting #app{padding-bottom:calc(130px + var(--sab))}
-  .workout-end-spacer{height:40px}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  .cols>*{min-width:0}
-  /* Two columns on the full-width pages (Library, History, Stats, Plan, Muscles). A .narrow page
-     is a single 640px column and keeps its lists in one too. The #app in that selector is what
-     lets it win: `.narrow .list` alone lost to `#app .list` on specificity, so Home, Workout,
-     Admin and the rest showed their lists two-up on a computer. Sheets live in #modal-root,
-     outside #app, and are one column at every width. */
-  #app .list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  #modal-root .list,#app .narrow .list{display:flex;flex-direction:column}
-  .narrow{max-width:640px;margin:0 auto}
-  .tiles{grid-template-columns:repeat(4,1fr)}
-  .cols .tiles,.center .tiles{grid-template-columns:1fr 1fr}   /* a 300px dialog has no room for four */
+  /* Left vertical desktop navigation sidebar when #tabbar is mounted */
+  body:has(#tabbar){padding-inline-start:232px}
+  body:has(#tabbar) .conn-bar{inset-inline-start:232px;padding-inline:32px}
+  body:has(#tabbar) #app>.page.under{inset-inline-start:232px}
   #tabbar{
-    left:50%;right:auto;bottom:16px;transform:translateX(-50%);width:520px;
-    border:var(--hair) solid var(--sep-op);border-radius:var(--r-xl);
-    padding:7px 10px 9px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5);
+    inset-block:0;inset-inline-start:0;inset-inline-end:auto;transform:none;width:232px;
+    flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;
+    padding:22px 14px 20px;border:0;border-inline-end:var(--hair) solid var(--sep-op);
+    border-radius:0;box-shadow:none;
   }
-  #tabbar button.start{margin-top:-26px}
-  .sheet{left:50%;right:auto;margin-left:-320px;width:640px;border-radius:var(--r-xl) var(--r-xl) 0 0}
-  .center{width:340px}
-  .center.wide{width:440px}
-  #timer{left:50%;right:auto;margin-left:-260px;width:520px;bottom:112px}
-  /* Back to top: at the end of the wide column, level with the floating tab bar and clear of it,
-     so the page's own 128px at the bottom already keeps the last row out from under it. */
-  #totop,body.resting #totop{inset-inline-end:max(16px,calc(50vw - 540px + var(--pad)));bottom:calc(20px + var(--sab))}
-  body.totop-on #app{padding-bottom:calc(128px + var(--sab))}
-  body.totop-on.resting #app{padding-bottom:calc(220px + var(--sab))}
-  body.no-tabbar #timer{left:50%;right:auto;bottom:16px;border-radius:var(--r-xl);padding-bottom:10px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5)}
+  .tabbar-brand{
+    display:flex;align-items:center;padding:4px 10px 20px;margin-bottom:6px;
+    border-bottom:var(--hair) solid var(--sep-op);
+  }
+  #tabbar button{
+    flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;
+    width:100%;padding:11px 14px;border-radius:var(--r);
+    font-size:var(--fs-subhead);font-weight:500;text-align:start;
+  }
+  #tabbar button .icn{font-size:1.25rem}
+  #tabbar button.on{background:var(--acc-soft);color:var(--acc-ink);font-weight:600}
+  #tabbar button.start{
+    margin:8px 0;background:var(--acc);color:var(--on-acc);font-weight:600;
+    box-shadow:0 6px 18px -6px var(--acc);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--acc) 55%,transparent);
+  }
+  #tabbar button.start .cir{width:22px;height:22px;background:none;box-shadow:none;color:inherit}
+  #tabbar button.start .cir .icn{font-size:1.1875rem}
+  #tabbar button.start>span{color:inherit}
+  #tabbar button.start.rec{
+    background:var(--orange);color:#000;
+    box-shadow:0 6px 18px -6px var(--orange);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--orange) 55%,transparent);
+  }
+  #tabbar button.start.rec .cir,#tabbar button.start.rec>span{background:none;box-shadow:none;color:#000}
+
+  /* Desktop workspace container & sticky headers */
+  #app{max-width:1240px;padding:calc(var(--conn) + 28px) 32px calc(56px + var(--sab))}
+  .conn-row{max-width:1176px}
+  .whdr.stick{margin:calc(-1 * (var(--conn) + 28px)) -32px 8px;padding:calc(var(--conn) + 28px) 32px 0}
+  .stats-index,.gl-sticky{margin-inline:-32px;padding-inline:32px}
+  body.resting #app{padding-bottom:calc(132px + var(--sab))}
+  body.no-tabbar #app{padding-bottom:calc(48px + var(--sab))}
+  body.no-tabbar.resting #app{padding-bottom:calc(132px + var(--sab))}
+  body.totop-on #app{padding-bottom:calc(88px + var(--sab))}
+  body.totop-on.resting #app{padding-bottom:calc(152px + var(--sab))}
+  .workout-end-spacer{height:32px}
+
+  /* Columns & lists (preserves list-columns.test.js & RoutineEdit.grip.test.jsx invariants) */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .cols>*{min-width:0}
+  #app .list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #modal-root .list,#app .narrow .list{display:flex;flex-direction:column}
+  .narrow{max-width:840px;margin:0 auto}
+  .narrow.home-page,.narrow.plan{max-width:1176px}
+  .narrow.settings-root,.narrow.admin-page{max-width:1040px}
+
+  /* Desktop sign-in & OAuth consent cards */
+  .narrow.login-screen{
+    max-width:460px;min-height:0!important;margin:7vh auto;padding:40px 36px;
+    background:var(--surface);border-radius:var(--r-xl);
+    box-shadow:inset 0 0 0 var(--hair) var(--raised-line),0 24px 64px -16px rgba(0,0,0,.45);
+  }
+  .login-screen .card{background:var(--surface-2)}
+  .narrow.connect{
+    max-width:520px;margin:5vh auto;padding:32px 32px 28px;
+    background:var(--surface);border-radius:var(--r-xl);
+    box-shadow:inset 0 0 0 var(--hair) var(--raised-line),0 24px 64px -16px rgba(0,0,0,.45);
+  }
+  .connect .sect-b,.connect .card{background:var(--surface-2)}
+
+  /* Home 2-column desktop dashboard */
+  .home-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .home-page>.hdr,.home-page>.tr-notice,.home-page>.card:first-of-type,.home-page>.customize-link{grid-column:1/-1}
+  .home-page .card,.home-page .fold,.home-page>.hdr,.home-page>.tr-notice,.home-page>.customize-link{margin-bottom:0}
+
+  /* Plan desktop layout: compact view switcher + 2-column weekday grid (rotation/routines stay 1-col for vertical drag reorder) */
+  .plan-views{max-width:360px;margin-bottom:14px}
+  #app .narrow.plan .list.plan-week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+
+  /* Stats 2-column desktop analytics sections */
+  .stats-sect{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .stats-sect>.stats-sect-h,.stats-sect .kpis,.stats-sect>[data-card="activity"]>.card,.stats-sect>[data-card="recent"]>div{grid-column:1/-1}
+  .stats-sect .card,.stats-sect .fold,.stats-sect>.stats-sect-h{margin-bottom:0}
+
+  /* Settings root 2-column category grid */
+  .settings-root{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+  .settings-root>.sp-nav,.settings-root>.sp-root-title,.settings-root>.sp-search,.settings-root>.sp-empty,.settings-root>.sect:first-of-type,.settings-root>.sp-version{grid-column:1/-1}
+
+  /* Tools 2-column calculator suite & Check-in 2-column QR cards */
+  .tools-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .tools-page>.hdr,.tools-page>.tools-foot{grid-column:1/-1}
+  .tools-page>.card{margin-bottom:0}
+  .ci-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;margin:0;padding:4px 0 8px}
+
+  .tiles{grid-template-columns:repeat(4,1fr)}
+  .cols .tiles,.center .tiles{grid-template-columns:1fr 1fr}
+
+  /* Centered desktop modal dialogs instead of phone bottom sheets */
+  .sheet,.sheet:has(.picker-search),.sheet:has(.kb-lift){
+    inset:0;margin:auto;width:min(640px,calc(100vw - 64px));height:fit-content;
+    max-height:min(82vh,760px);border-radius:var(--r-xl);padding:22px 24px 24px;
+    box-shadow:inset 0 0 0 var(--hair) var(--raised-line),0 24px 70px -12px rgba(0,0,0,.55);
+    animation:sheet-desktop-in .2s var(--ease);
+  }
+  .sheet .grab{display:none}
+  .center{width:400px;padding:24px}
+  .center.wide{width:min(90vw,560px);padding:24px}
+
+  /* Desktop overlays (#timer, #toast, #totop) aligned to workspace */
+  #timer,body.no-tabbar #timer{
+    left:50%;right:auto;margin-left:-260px;width:520px;bottom:20px;
+    border-radius:var(--r-xl);padding-bottom:10px;box-shadow:0 12px 40px -10px rgba(0,0,0,.5);
+  }
+  body:has(#tabbar) #timer{left:calc(50% + 116px)}
+  [dir="rtl"] body:has(#tabbar) #timer{left:calc(50% - 116px)}
+  body:has(#tabbar) #toast{left:calc(50% + 116px)}
+  [dir="rtl"] body:has(#tabbar) #toast{left:calc(50% - 116px)}
+  #totop{inset-inline-end:28px;bottom:calc(28px + var(--sab))}
+  body.resting #totop{inset-inline-end:28px;bottom:calc(104px + var(--sab))}
+
   .exmedia img,.exmedia video{height:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
 }
@@ -4168,7 +4264,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
    in Trainer & gym. One idea carries it: each person is a row you can read without opening it,
    with this week as dots on the right (filled done, ring still planned). Everything else stays
    quiet on the app's own grouped surfaces. On a wide screen the list and the person sit side by side. */
-@media (min-width:1000px){#app:has(.tr-dash.wide){max-width:1180px}}
+@media (min-width:1000px){#app:has(.tr-dash.wide){max-width:1280px}}
 .tr-dash.wide{display:grid;grid-template-columns:minmax(340px,400px) 1fr;gap:28px;align-items:start}
 .tr-dash.wide .tr-col-r{position:sticky;top:calc(var(--sat) + 12px);max-height:calc(100dvh - var(--sat) - 24px);overflow:auto;padding-bottom:24px;scrollbar-width:thin}
 .tr-switch{margin:4px 0 14px}

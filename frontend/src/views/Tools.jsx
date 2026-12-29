@@ -57,7 +57,7 @@ export default function Tools() {
   const bwNow = Number(bwEntry?.w) > 0 ? Math.round(Number(bwEntry.w) * 10) / 10 : null
   const latest = key => { for (let i = (S.measurements || []).length - 1; i >= 0; i--) { const v = Number(S.measurements[i]?.[key]); if (v > 0) return v } return null }
 
-  return <>
+  return <div className="tools-page">
     <div className="hdr"><button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Tools')}</h1>
         <div className="sub">{t('Calculators, already filled in from your log.')}</div></div></div>
@@ -68,7 +68,7 @@ export default function Tools() {
       neck={latest('neck')} waist={latest('waist')} hips={latest('hips')} bodyFat={latest('bodyFat')} />
     <PaceCard S={S} />
     <div className="small dim tools-foot">{t('Estimates, not a lab. Good for planning, not for arguing.')}</div>
-  </>
+  </div>
 }
 
 function LiftChips({ lifts, value, onPick, onOther }) {

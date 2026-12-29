@@ -264,7 +264,8 @@ function bandFor(el, b) {
   const bar = document.getElementById('tabbar')
   if (!el || !bar || bar.contains(el) || el.closest('#modal-root')) return bandBox(b)   // sheets sit above the bar
   const r = bar.getBoundingClientRect()
-  return aboveBar(bandBox(b), r.height > 0 ? r.top : null)
+  const bottomBar = r.height > 0 && r.width > r.height
+  return aboveBar(bandBox(b), bottomBar ? r.top : null)
 }
 
 // Tab stays inside the card unless the stop hands the screen over; Escape closes.

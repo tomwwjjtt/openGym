@@ -463,7 +463,7 @@ export default function Admin() {
   const disabledCount = (users || []).filter(u => u.disabled).length
 
   const hasBack = (window.history.state?.idx || 0) > 0
-  return <div className="narrow">
+  return <div className="narrow admin-page">
     <div className="hdr">
       {/* Back the way it came, like a Settings page: pushing Settings › Account made that page's own back land here again. */}
       <button className="iconbtn" data-back={(hasBack ? pathBefore() : null) || '/settings/account'}
