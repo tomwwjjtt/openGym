@@ -105,6 +105,7 @@ export default function TabBar({ onStart, onPick }) {
       </button>
       <Tab active={on('stats')} icon="chart" label={t('Stats')} onClick={() => switchTab('/stats')} tour="tab-stats" />
       <Tab active={on('library')} icon="dumbbell" label={t('Exercises')} onClick={() => switchTab('/library')} tour="tab-library" />
+      <Tab active={on('equipment')} icon="kettlebell" label={t('Equipment library')} onClick={() => switchTab('/equipment')} tour="tab-equipment" />
     </nav>
   )
 }

@@ -5088,3 +5088,59 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 
 /* The e1RM range stays on one line (QA 12-13: "(87–" / "92.6)" split at 390). */
 .e1-range { white-space: nowrap; }
+
+/* --------------------------------------------------- equipment library --- */
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:4px}
+.eq-card{background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 var(--hair) var(--sep-op);min-width:0}
+.eq-card-btn{
+  display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px;
+  text-align:start;color:inherit;background:transparent;border:0;border-radius:var(--r);
+  cursor:pointer;font:inherit;transition:background var(--fast);
+}
+.eq-card-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){
+  .eq-card-btn:hover{background:var(--surface-2)}
+}
+.eq-thumb{width:72px;height:72px;border-radius:12px;object-fit:contain;background:#f8fafc;flex:none;box-shadow:inset 0 0 0 var(--hair) var(--sep-op)}
+.eq-thumb-x{display:flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--label-2);font-size:1.75rem}
+.eq-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.eq-title{font-weight:600;font-size:var(--fs-callout);line-height:1.25;color:var(--label);overflow-wrap:anywhere}
+.eq-sub{font-size:var(--fs-footnote);color:var(--label-2);line-height:1.25;overflow-wrap:anywhere}
+.eq-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.eq-cnt{font-size:var(--fs-caption);color:var(--label-2);font-variant-numeric:tabular-nums}
+.eq-desc{
+  margin:2px 0 0;font-size:var(--fs-caption);line-height:1.4;color:var(--label-2);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.eq-detail-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.eq-detail-img{width:96px;height:96px;border-radius:14px;object-fit:contain;background:#f8fafc;flex:none;box-shadow:inset 0 0 0 var(--hair) var(--sep-op)}
+.eq-meta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.eq-meta-row code{padding:2px 6px;border-radius:6px;background:var(--surface-2);font-size:var(--fs-caption)}
+.eq-detail-desc{margin:8px 0 0;line-height:1.5;color:var(--label);font-size:var(--fs-subhead)}
+.eq-form{display:flex;flex-direction:column}
+.eq-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.eq-field textarea.input{resize:vertical;min-height:76px;padding-block:10px;font-family:inherit}
+.eq-upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.eq-upload input[type="file"]{max-width:100%;font-size:var(--fs-caption);color:var(--label-2)}
+@media (max-width:480px){
+  .eq-grid{grid-template-columns:1fr}
+  .eq-thumb{width:64px;height:64px}
+}
+.eq-hero{
+  display:flex;align-items:flex-start;gap:14px;padding:14px;margin-bottom:16px;
+  background:var(--surface);border-radius:var(--r);box-shadow:inset 0 0 0 var(--hair) var(--sep-op);
+}
+.eq-hero code{padding:2px 6px;border-radius:6px;background:var(--surface-2);font-size:var(--fs-caption)}
+.eq-ex-hdr{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.eq-ex-hdr .sec{margin:0}
+.eq-pick-list{
+  display:flex;flex-direction:column;gap:4px;max-height:320px;overflow-y:auto;
+  padding:2px;border-radius:var(--r);
+}
+.eq-pick-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+  background:var(--surface);cursor:pointer;
+}
+.eq-pick-row.on{background:var(--acc-soft)}
+.eq-pick-row .tt{font-size:var(--fs-subhead);font-weight:500;overflow-wrap:anywhere}
+.eq-pick-row .ss{font-size:var(--fs-caption);color:var(--label-2)}

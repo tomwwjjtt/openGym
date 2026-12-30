@@ -62,6 +62,8 @@ import { createBudgets, createCodeGuard } from './budgets.js';
 import { libraryConfig, publicLibraryConfig } from './library/config.js';
 import { createLibraryStore } from './library/store.js';
 import { libraryRoutes } from './library/routes.js';
+import { createEquipmentStore } from './equipment/store.js';
+import { equipmentRoutes } from './equipment/routes.js';
 import { currentConsent } from './consent.js';
 import { oidcConfig } from './oidc/config.js';
 import { createProvider } from './oidc/provider.js';
@@ -2409,6 +2411,7 @@ const mediaRoutes = {
 // Items people chose to share with everyone on this server, their files apart from uploads/,
 // and the blocklist (removed files plus every built-in catalogue file, by hash).
 const libStore = createLibraryStore({ dir: path.join(DATA, 'shared') });
+const equipStore = createEquipmentStore({ dir: DATA });
 const library = libraryRoutes({
   json, readBody, readSession, requireAdmin, isAdmin, audit, saveDb, origin: ORIGIN,
   userById: id => db.users.find(u => u.id === id) || null,
@@ -3757,6 +3760,10 @@ const routes = {
   // library/routes.js and library/moderation.js; with LIBRARY off they answer 404 'sharing-off'.
   ...library.routes,
 
+  /* ---------- equipment library ---------- */
+  // equipment/routes.js: 126 built-in items + admin-managed custom items shared server-wide.
+  ...equipmentRoutes({ json, readBody, readSession, requireAdmin, isAdmin, audit, store: equipStore }),
+
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature
   // answers, and the client already treats that as "this server does not store them".
@@ -3859,6 +3866,10 @@ const server = http.createServer(async (req, res) => {
   if (lc) { key = req.method + ' /api/calendar/{token}.ics'; req.calToken = lc[1]; }
   const lu = /^\/api\/admin\/users\/([A-Za-z0-9_-]{1,64})\/sharing$/.exec(url.pathname);
   if (lu) { key = req.method + ' /api/admin/users/{uid}/sharing'; req.targetUid = lu[1]; }
+  const eqId = /^\/api\/equipment\/((?:bi_[a-z0-9-]+|eq_[0-9a-f]{16}))$/.exec(url.pathname);
+  if (eqId) { key = req.method + ' /api/equipment/{id}'; req.equipmentId = eqId[1]; }
+  const eqMedia = /^\/api\/equipment\/media\/([a-z0-9][a-z0-9._-]{0,80}\.(?:svg|png|jpg|webp))$/.exec(url.pathname);
+  if (eqMedia) { key = req.method + ' /api/equipment/media/{file}'; req.equipmentMediaFile = eqMedia[1]; }
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
   if (OIDC_ONLY_SIGNUPS.has(key) && oidcOnlyRefused(res, null)) return;
