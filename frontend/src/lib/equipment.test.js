@@ -75,6 +75,14 @@ describe('bench and pull-up bar', () => {
     expect(accessoriesOf({ eq: 'dumbbell' })).toEqual([])
   })
 
+  test('does not mistake chin tucks, chair rows, or hanging band lifts for pull-up bar work', () => {
+    expect(accessoriesOf(ex('chin tuck', 'body weight'))).toEqual([])
+    expect(accessoriesOf(ex('chin to chest stretch', 'body weight'))).toEqual([])
+    expect(accessoriesOf(ex('barbell squat (with hanging band technique)', 'barbell'))).toEqual([])
+    expect(accessoriesOf(ex('pull up with bent knee between chairs', 'body weight'))).toEqual([])
+    expect(accessoriesOf(ex('gironda sternum chin', 'body weight'))).toEqual(['pull-up bar'])
+  })
+
   test('machines with their own bench or bar are left alone', () => {
     expect(accessoriesOf(ex('lever incline chest press', 'leverage machine'))).toEqual([])
     expect(accessoriesOf(ex('assisted pull-up', 'assisted'))).toEqual([])

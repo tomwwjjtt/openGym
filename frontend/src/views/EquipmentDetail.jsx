@@ -17,9 +17,12 @@ import {
   updateEquipment,
   deleteEquipment,
   equipmentImageUrl,
+  getCachedCatalog,
+  loadEquipmentCatalog,
 } from '../lib/equipment-api.js'
+import { isItemSelectedInProfile, toggleGymEquipment } from '../lib/gym-equipment.js'
 import { exercisesForEquipment } from '../lib/equipment-exercises.js'
-import { categoryLabel, displayName, secondaryName } from './Equipment.jsx'
+import { categoryLabel, displayName, secondaryName, BodyPartPicker } from './Equipment.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, confirmSheet } from '../sheets.jsx'
 import { Thumb } from '../components/Media.jsx'
 import ExerciseViewToggle from '../components/ExerciseViewToggle.jsx'
@@ -31,6 +34,7 @@ export default function EquipmentDetail() {
   const nav = useNavigate()
   const loc = useLocation()
   const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
   const config = useStore(s => s.config)
   const isZh = baseLang(effectiveLang(S, config)) === 'zh'
 
@@ -99,6 +103,21 @@ export default function EquipmentDetail() {
     })
   }
 
+  const openBodyPartsSheet = () => {
+    if (!item) return
+    useUI.getState().openSheet(close => (
+      <EditBodyPartsSheet
+        item={item}
+        close={close}
+        onSaved={updated => {
+          setItem(updated)
+          close()
+          useUI.getState().toast(t('Saved'))
+        }}
+      />
+    ))
+  }
+
   const openLinkSheet = () => {
     if (!item) return
     useUI.getState().openSheet(close => (
@@ -144,6 +163,17 @@ export default function EquipmentDetail() {
 
   const title = item ? displayName(item, isZh) : t('Equipment library')
   const sub = item ? secondaryName(item, isZh) : ''
+  const activeProf = (S.equipProfiles || []).find(p => p && p.id === S.activeEquipId) || null
+  const inGym = item ? isItemSelectedInProfile(activeProf, item, getCachedCatalog()) : false
+
+  const onToggleGym = async () => {
+    if (!item) return
+    let map = getCachedCatalog()
+    if (!map.size) {
+      map = await loadEquipmentCatalog().catch(() => new Map())
+    }
+    update(s => { toggleGymEquipment(s, item, map) })
+  }
 
   return <>
     <div className="hdr">
@@ -154,12 +184,28 @@ export default function EquipmentDetail() {
         <h1>{title}</h1>
         {sub && <div className="sub">{sub}</div>}
       </div>
-      {item && canManage && !item.builtin && (
-        <div className="row" style={{ gap: 6, flex: 'none' }}>
-          <Button size="sm" variant="tinted" icon="link" onClick={openLinkSheet} data-eq-link>
-            {t('Link exercises')}
+      {item && (
+        <div className="row" style={{ gap: 6, flex: 'none', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <Button
+            type="button"
+            size="sm"
+            variant={inGym ? 'primary' : 'tinted'}
+            icon={inGym ? 'check' : 'plus'}
+            aria-pressed={inGym}
+            data-eq-gym-toggle
+            onClick={onToggleGym}
+          >
+            {t('My gym')}
           </Button>
-          <Button size="sm" variant="danger" icon="trash" onClick={handleDelete} data-eq-del aria-label={t('Delete equipment')} />
+          {canManage && !item.builtin && <>
+            <Button size="sm" variant="tinted" icon="pencil" onClick={openBodyPartsSheet} data-eq-bp>
+              {t('Body part')}
+            </Button>
+            <Button size="sm" variant="tinted" icon="link" onClick={openLinkSheet} data-eq-link>
+              {t('Link exercises')}
+            </Button>
+            <Button size="sm" variant="danger" icon="trash" onClick={handleDelete} data-eq-del aria-label={t('Delete equipment')} />
+          </>}
         </div>
       )}
     </div>
@@ -189,6 +235,11 @@ export default function EquipmentDetail() {
             </span>
             {item.catalogueKey && <code>{item.catalogueKey}</code>}
           </div>
+          {Array.isArray(item.bodyParts) && item.bodyParts.length > 0 && (
+            <div className="eq-bps">
+              {item.bodyParts.map(b => <span key={b} className="tag">{capFirst(t(b))}</span>)}
+            </div>
+          )}
           {Array.isArray(item.aliases) && item.aliases.length > 0 && (
             <div className="muted small">{t('Aliases')}: {item.aliases.join(', ')}</div>
           )}
@@ -259,6 +310,35 @@ export default function EquipmentDetail() {
       </>}
     </>}
   </>
+}
+
+function EditBodyPartsSheet({ item, close, onSaved }) {
+  const [bodyParts, setBodyParts] = useState(() => (Array.isArray(item.bodyParts) ? item.bodyParts : []))
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  const save = async () => {
+    setBusy(true)
+    setErr('')
+    try {
+      const res = await updateEquipment(item.id, { bodyParts })
+      onSaved(res.item)
+    } catch (e) {
+      setErr(e?.message || t('Could not load equipment library'))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="eq-form">
+      <h3 style={{ marginBottom: 12 }}>{t('Body part')}</h3>
+      <BodyPartPicker value={bodyParts} onChange={setBodyParts} />
+      {err && <div className="small" style={{ color: 'var(--red)', margin: '8px 0' }}>{err}</div>}
+      <Button variant="primary" disabled={busy} onClick={save}>{t('Save')}</Button>
+      <div style={{ height: 6 }} />
+      <Button variant="ghost" className="dim" onClick={close}>{t('Cancel')}</Button>
+    </div>
+  )
 }
 
 function LinkExercisesSheet({ item, S, close, onSaved }) {

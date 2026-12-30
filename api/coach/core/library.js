@@ -56,6 +56,21 @@ export const isDumbbellLift = id => (LIB_BY_ID.get(id)?.eq || '').toLowerCase() 
    The profile that filters says it with its ticks; without one, S.bench does. */
 const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted']);
 const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/;
+const NO_PULL_UP_BAR = /\bchin\s+(tucks?|to\s+chest)\b|between chairs|hanging band/;
+export function needsPullUpBar(id) {
+  const e = LIB_BY_ID.get(id);
+  if (!e || !e.n || SELF_CONTAINED.has(e.eq)) return false;
+  const n = String(e.n).toLowerCase();
+  return /pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/.test(n) && !NO_PULL_UP_BAR.test(n);
+}
+export function hasPullUpBar(S) {
+  const prof = S?.equipFilterOn && Array.isArray(S.equipProfiles) ? S.equipProfiles.find(p => p && p.id === S.activeEquipId) : null;
+  if (!prof || (prof.accV || 0) < 1) return true;
+  return Array.isArray(prof.equipment) && prof.equipment.includes('pull-up bar');
+}
+export function pullUpBarAllows(ok, id) {
+  return ok !== false || !needsPullUpBar(id);
+}
 export function benchNeedOf(id) {
   const e = LIB_BY_ID.get(id);
   if (!e || !e.n || SELF_CONTAINED.has(e.eq)) return null;
@@ -224,7 +239,7 @@ function laneOrder(entries, muscles) {
    slots stay for exercises outside `keep` however much the plan and history pin, so a review has
    something to swap in (#829). It can take the slice past `max`, never past MAX_LIBRARY unless
    `keep` alone does. */
-export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus = [], fresh = 0 } = {}) {
+export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus = [], fresh = 0, extraExIds = null } = {}) {
   const wanted = (equipment || []).map(x => String(x).toLowerCase());
   // A custom exercise's name and body part are whatever the person typed, and its id is
   // whatever the client wrote; all three ride into every prompt. Cut to the bounds payload.js
@@ -239,8 +254,16 @@ export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus
   const noDumbbells = ownsNoDumbbells(S);
   const machines = gymMachines(S);
   const bench = benchKind(S);
-  const filtered = (wanted.length ? LIBRARY.filter(e => equipmentAllows(wanted, e.id)) : LIBRARY)
-    .filter(e => (!noDumbbells || !isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id));
+  const pullUpBar = hasPullUpBar(S);
+  const extra = extraExIds instanceof Set ? extraExIds : new Set(Array.isArray(extraExIds) ? extraExIds : []);
+  const filtered = LIBRARY.filter(e =>
+    (extra.has(e.id) && (!noDumbbells || !isDumbbellLift(e.id)))
+    || ((wanted.length ? equipmentAllows(wanted, e.id) : true)
+      && (!noDumbbells || !isDumbbellLift(e.id))
+      && machineAllows(machines, e.id)
+      && benchAllows(bench, e.id)
+      && pullUpBarAllows(pullUpBar, e.id))
+  );
   const equipped = filtered.length ? filtered : LIBRARY;
   // Same reasoning as the equipment fallback: a filter that removed everything is not a filter
   // worth honouring. Someone whose only kit reaches nothing but stretches gets the stretches.
@@ -304,13 +327,22 @@ export function librarySlice(S, equipment, { keep = [], max = MAX_LIBRARY, focus
    part, each walked in the deterministic stride above and across every kind of equipment the
    person has, then the exercises already in the session (`keep`, so a change can name them).
    Small on purpose: a swap picks one of a few dozen, and the answer has to arrive mid-set. */
-export function swapSlice(S, equipment, exId, { keep = [], max = 36 } = {}) {
+export function swapSlice(S, equipment, exId, { keep = [], max = 36, extraExIds = null } = {}) {
   const focus = LIB_BY_ID.get(exId);
   const wanted = (equipment || []).map(x => String(x).toLowerCase());
   const noDumbbells = ownsNoDumbbells(S);
   const machines = gymMachines(S);
   const bench = benchKind(S);
-  const fits = e => equipmentAllows(wanted, e.id) && !(noDumbbells && isDumbbellLift(e.id)) && machineAllows(machines, e.id) && benchAllows(bench, e.id) && !isStretch(e) && e.id !== exId;
+  const pullUpBar = hasPullUpBar(S);
+  const extra = extraExIds instanceof Set ? extraExIds : new Set(Array.isArray(extraExIds) ? extraExIds : []);
+  const fits = e => !isStretch(e) && e.id !== exId && (
+    (extra.has(e.id) && (!noDumbbells || !isDumbbellLift(e.id)))
+    || (equipmentAllows(wanted, e.id)
+      && !(noDumbbells && isDumbbellLift(e.id))
+      && machineAllows(machines, e.id)
+      && benchAllows(bench, e.id)
+      && pullUpBarAllows(pullUpBar, e.id))
+  );
   const out = [];
   const taken = new Set();
   const add = e => { if (e && !taken.has(e.id) && out.length < max) { taken.add(e.id); out.push(e); } };

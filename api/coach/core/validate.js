@@ -14,7 +14,7 @@
  * model verbatim for the one repair round (FR-48) — and a list of six problems produces a
  * better second attempt than the first of them does.
  */
-import { libraryHas, libraryName, equipmentAllows, isDumbbellLift, machineAllows, LIBRARY } from './library.js';
+import { libraryHas, libraryName, equipmentAllows, isDumbbellLift, machineAllows, benchAllows, needsPullUpBar, LIBRARY } from './library.js';
 
 // A catalogue exercise the person's equipment does not reach, and that was not in the library
 // slice they were offered (which already pins what they train). The prompt says "their
@@ -24,7 +24,9 @@ import { libraryHas, libraryName, equipmentAllows, isDumbbellLift, machineAllows
 // so is a gym that lists its machines (ctx.machines, library.js gymMachines).
 const offEquipment = (ctx, id) => libraryHas(id) && !(ctx.offered && ctx.offered.has(id))
   && ((!!ctx.equipment?.length && !equipmentAllows(ctx.equipment, id)) || (ctx.noDumbbells === true && isDumbbellLift(id))
-    || !machineAllows(ctx.machines, id));
+    || !machineAllows(ctx.machines, id)
+    || !benchAllows(ctx.bench, id)
+    || (ctx.noPullUpBar === true && needsPullUpBar(id)));
 const OFF_EQUIPMENT = (where, id) => `${where} "${id}" needs equipment the user does not have — use an exercise from the library provided in the payload`;
 import { glyphStr } from './glyphs.js';
 import { sortActions } from './ask-actions.js';

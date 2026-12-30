@@ -85,10 +85,10 @@ export function notAtMyGym(profileId, ex) {
   const kind = removableKind(p, ex)
   const next = kind && withoutKind(p, kind)
   if (!next) return false
-  const before = { equipment: p.equipment, had: 'machines' in p, machines: p.machines }
+  const before = { equipment: p.equipment, had: 'machines' in p, machines: p.machines, hadLib: 'libraryIds' in p, libraryIds: p.libraryIds }
   st.update(s => {
     const q = (s.equipProfiles || []).find(x => x && x.id === profileId)
-    if (q) { q.equipment = next.equipment; q.machines = next.machines }
+    if (q) { q.equipment = next.equipment; q.machines = next.machines; delete q.libraryIds }
   })
   const name = KIND_BY_ID[kind].label()
   useUI.getState().toast(t('{0}: not at {1}. Got it.', name, p.name || t('My gym')), {
@@ -98,6 +98,7 @@ export function notAtMyGym(profileId, ex) {
       if (!q) return
       q.equipment = before.equipment
       if (before.had) q.machines = before.machines; else delete q.machines
+      if (before.hadLib) q.libraryIds = before.libraryIds; else delete q.libraryIds
     }),
   })
   return true

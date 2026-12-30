@@ -6108,15 +6108,16 @@ paths:
     get:
       tags: [equipment]
       summary: Query the equipment library
-      description: Returns built-in and custom equipment items filtered by search text, category, and source.
+      description: Returns built-in and custom equipment items filtered by search text, category, body part, and source.
       security: [{ cookieAuth: [] }, { bearerAuth: [] }]
       parameters:
         - { name: q, in: query, schema: { type: string } }
         - { name: category, in: query, schema: { type: string } }
+        - { name: bodyPart, in: query, schema: { type: string } }
         - { name: source, in: query, schema: { type: string, enum: [all, builtin, custom] } }
       responses:
         '200':
-          description: Matching equipment items and category counts.
+          description: Matching equipment items, category counts, and body part counts.
           content:
             application/json:
               schema: { type: object }
@@ -6137,6 +6138,9 @@ paths:
                 name: { type: string, maxLength: 80 }
                 enName: { type: string, maxLength: 80 }
                 category: { type: string, enum: [core, machine, accessory, attachment, specialty, extension, other] }
+                bodyParts:
+                  type: array
+                  items: { type: string }
                 description: { type: string, maxLength: 500 }
                 aliases: { type: string }
                 image:
@@ -6195,6 +6199,9 @@ paths:
                 name: { type: string, maxLength: 80 }
                 enName: { type: string, maxLength: 80 }
                 category: { type: string, enum: [core, machine, accessory, attachment, specialty, extension, other] }
+                bodyParts:
+                  type: array
+                  items: { type: string }
                 description: { type: string, maxLength: 500 }
                 aliases: { type: string }
                 exerciseIds:

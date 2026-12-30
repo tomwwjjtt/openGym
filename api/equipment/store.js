@@ -9,6 +9,10 @@ import { fileURLToPath } from 'node:url';
 import { atomicWrite } from '../durable.js';
 
 export const EQUIPMENT_CATEGORIES = ['core', 'machine', 'accessory', 'attachment', 'specialty', 'extension', 'other'];
+export const EQUIPMENT_BODY_PARTS = [
+  'chest', 'back', 'shoulders', 'upper arms', 'lower arms',
+  'waist', 'upper legs', 'lower legs', 'neck', 'full body', 'cardio',
+];
 export const EQ_ID_RE = /^eq_[0-9a-f]{16}$/;
 export const ANY_EQ_ID_RE = /^(?:bi_[a-z0-9-]+|eq_[0-9a-f]{16})$/;
 export const MEDIA_FILE_RE = /^[a-z0-9][a-z0-9._-]{0,80}\.(svg|png|jpg|webp)$/;
@@ -71,6 +75,21 @@ function cleanAliases(raw) {
     if (out.length >= MAX_ALIASES) break;
   }
   return out;
+}
+
+function cleanBodyParts(raw) {
+  if (raw == null) return [];
+  if (!Array.isArray(raw)) throw new EquipmentError(400, 'invalid-body-parts', 'bodyParts must be a list');
+  const set = new Set();
+  for (const v of raw) {
+    if (typeof v !== 'string') throw new EquipmentError(400, 'invalid-body-parts', 'unknown body part');
+    const s = v.trim().toLowerCase();
+    if (!EQUIPMENT_BODY_PARTS.includes(s)) {
+      throw new EquipmentError(400, 'invalid-body-parts', 'unknown body part');
+    }
+    set.add(s);
+  }
+  return EQUIPMENT_BODY_PARTS.filter(b => set.has(b));
 }
 
 function cleanExerciseIds(raw) {
@@ -170,6 +189,7 @@ function project(it) {
     enName: it.enName || '',
     category: it.category,
     subGroup: it.subGroup || '',
+    bodyParts: Array.isArray(it.bodyParts) ? it.bodyParts : [],
     catalogueKey: it.catalogueKey || '',
     matchType: it.matchType || 'ids',
     exerciseIds,
@@ -225,7 +245,7 @@ export function createEquipmentStore({ dir }) {
     try { atomicWrite(`${dataFile}.bak`, text, 0o600); } catch { /* best-effort backup */ }
   }
 
-  function list({ q = '', category = '', source = 'all' } = {}) {
+  function list({ q = '', category = '', bodyPart = '', source = 'all' } = {}) {
     const src = source === 'builtin' || source === 'custom' ? source : 'all';
     const sortedCustom = [...customItems].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
     const pool = src === 'builtin' ? builtinItems
@@ -237,23 +257,36 @@ export function createEquipmentStore({ dir }) {
       ? pool.filter(it => {
           const hay = [
             it.id, it.name, it.enName, it.catalogueKey, it.description,
+            ...(Array.isArray(it.bodyParts) ? it.bodyParts : []),
             ...(Array.isArray(it.aliases) ? it.aliases : []),
           ].filter(Boolean).join(' ').toLowerCase();
           return hay.includes(needle);
         })
       : pool;
 
-    const counts = new Map(EQUIPMENT_CATEGORIES.map(c => [c, 0]));
-    for (const it of matched) {
-      const c = EQUIPMENT_CATEGORIES.includes(it.category) ? it.category : 'other';
-      counts.set(c, (counts.get(c) || 0) + 1);
-    }
-    const categories = EQUIPMENT_CATEGORIES.map(id => ({ id, count: counts.get(id) || 0 }));
-
     const cat = String(category || '').trim().toLowerCase();
-    const filtered = cat && cat !== 'all'
-      ? matched.filter(it => it.category === cat)
-      : matched;
+    const bp = String(bodyPart || '').trim().toLowerCase();
+    const hasBp = (it, target) => Array.isArray(it.bodyParts) && it.bodyParts.includes(target);
+
+    const forCats = bp && bp !== 'all' ? matched.filter(it => hasBp(it, bp)) : matched;
+    const catCounts = new Map(EQUIPMENT_CATEGORIES.map(c => [c, 0]));
+    for (const it of forCats) {
+      const c = EQUIPMENT_CATEGORIES.includes(it.category) ? it.category : 'other';
+      catCounts.set(c, (catCounts.get(c) || 0) + 1);
+    }
+    const categories = EQUIPMENT_CATEGORIES.map(id => ({ id, count: catCounts.get(id) || 0 }));
+
+    const forBps = cat && cat !== 'all' ? matched.filter(it => it.category === cat) : matched;
+    const bpCounts = new Map(EQUIPMENT_BODY_PARTS.map(b => [b, 0]));
+    for (const it of forBps) {
+      if (!Array.isArray(it.bodyParts)) continue;
+      for (const b of it.bodyParts) {
+        if (bpCounts.has(b)) bpCounts.set(b, bpCounts.get(b) + 1);
+      }
+    }
+    const bodyParts = EQUIPMENT_BODY_PARTS.map(id => ({ id, count: bpCounts.get(id) || 0 }));
+
+    const filtered = bp && bp !== 'all' ? forBps.filter(it => hasBp(it, bp)) : forBps;
 
     return {
       items: filtered.map(project),
@@ -262,6 +295,7 @@ export function createEquipmentStore({ dir }) {
       builtinCount: builtinItems.length,
       customCount: customItems.length,
       categories,
+      bodyParts,
     };
   }
 
@@ -281,6 +315,7 @@ export function createEquipmentStore({ dir }) {
     }
     const description = cleanStr(input.description, MAX_DESC_LEN);
     const aliases = cleanAliases(input.aliases);
+    const bodyParts = cleanBodyParts(input.bodyParts);
     const exerciseIds = cleanExerciseIds(input.exerciseIds);
     const decoded = decodeImage(input.image);
 
@@ -296,6 +331,7 @@ export function createEquipmentStore({ dir }) {
       enName,
       category: categoryRaw,
       subGroup: 'custom',
+      bodyParts,
       catalogueKey: '',
       matchType: 'ids',
       exerciseIds,
@@ -344,6 +380,7 @@ export function createEquipmentStore({ dir }) {
     }
     if ('description' in input) next.description = cleanStr(input.description, MAX_DESC_LEN);
     if ('aliases' in input) next.aliases = cleanAliases(input.aliases);
+    if ('bodyParts' in input) next.bodyParts = cleanBodyParts(input.bodyParts);
     if ('exerciseIds' in input) {
       const ids = cleanExerciseIds(input.exerciseIds);
       next.exerciseIds = ids;

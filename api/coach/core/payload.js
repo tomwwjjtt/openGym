@@ -118,7 +118,9 @@ const bpOf = (id, custom) => {
 function activeEquipment(S) {
   if (!S.equipFilterOn) return [];
   const prof = list(S.equipProfiles).find(x => x && x.id === S.activeEquipId);
-  return list(prof?.equipment);
+  const eq = list(prof?.equipment);
+  if (!eq.length && list(prof?.libraryIds).length > 0) return ['body weight'];
+  return eq;
 }
 function cleanProfile(profile) {
   const days = Array.isArray(profile.preferredDays) ? profile.preferredDays : [];
@@ -660,13 +662,14 @@ export function build(S, opts = {}) {
     coachProfile: profile && typeof profile === 'object' ? cleanProfile(profile) : null,
     plan: cleanPlan(S, now)
   };
+  const extraExIds = Array.isArray(opts.gymLibrary?.exerciseIds) ? opts.gymLibrary.exerciseIds : null;
   // The newer picture (core/context.js): weekly sets and recovery per muscle, the active gym's
   // loading, this month's challenges. Each only when there is something in it; a debrief reads
   // one session and gets none of it.
   if (opts.kind !== 'debrief') {
     const muscles = muscleLoad(S, now);
     if (muscles.length && opts.kind !== 'create') p.muscles = muscles;
-    const gym = gymOf(S);
+    const gym = gymOf(S, opts.gymLibrary);
     if (gym) p.gym = gym;
     const challenges = opts.kind === 'review' || opts.kind === 'ask' ? challengesOf(S, now) : null;
     if (challenges) p.challenges = challenges;
@@ -759,7 +762,7 @@ export function build(S, opts = {}) {
     // question gets a library slice, leaning to what the question names. "Only bodyweight" narrows
     // it to exercises that need nothing.
     const eq = asksForBodyweight(opts.note) ? ['body weight'] : p.coachProfile?.equipment;
-    p.library = librarySlice(S, eq, { keep: trainedIds(S, workouts), max: ASK_LIBRARY, focus: focusTexts(p.coachProfile, opts.note) });
+    p.library = librarySlice(S, eq, { keep: trainedIds(S, workouts), max: ASK_LIBRARY, focus: focusTexts(p.coachProfile, opts.note), extraExIds });
     // Routines from the library (core/routine-library.js) the app found for this question.
     const hits = cleanHits(opts.routines);
     if (hits.length) p.routineLibrary = hits;
@@ -782,7 +785,7 @@ export function build(S, opts = {}) {
     const recent = (S.workouts || []).filter(w => w && w.d).slice(-ADAPT_RECENT);
     p.window = { workouts: recent.map(x => compactWorkout(x, custom)) };
     p.library = swapSlice(S, p.coachProfile?.equipment?.length ? p.coachProfile.equipment : (p.gym?.equipment || []), entry?.id, {
-      keep: (today?.entries || []).map(en => en.id), max: 36
+      keep: (today?.entries || []).map(en => en.id), max: 36, extraExIds
     });
   } else if (opts.kind === 'review') {
     const workouts = reviewWindow(S, coach.lastReview?.at);
@@ -799,9 +802,9 @@ export function build(S, opts = {}) {
     // A review names mostly what is already trained; 60 candidates is plenty for a swap. But
     // REVIEW_FRESH of them are always new to the plan, and the body parts the note or the
     // profile names get the bigger share (#829: "more core" offered four ab exercises).
-    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, workouts), max: 60, fresh: REVIEW_FRESH, focus: focusTexts(p.coachProfile, opts.note) });
+    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, workouts), max: 60, fresh: REVIEW_FRESH, focus: focusTexts(p.coachProfile, opts.note), extraExIds });
   } else {
-    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, S.workouts || []), focus: focusTexts(p.coachProfile, opts.refine) });
+    p.library = librarySlice(S, p.coachProfile?.equipment, { keep: trainedIds(S, S.workouts || []), focus: focusTexts(p.coachProfile, opts.refine), extraExIds });
     // Creation for a returning user: what they have actually handled, so proposed baselines
     // start from evidence rather than optimism (B2/FR-20).
     const best = {};

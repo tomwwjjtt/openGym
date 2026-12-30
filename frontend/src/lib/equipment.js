@@ -19,6 +19,10 @@ const SELF_CONTAINED = new Set(['leverage machine', 'sled machine', 'assisted'])
 // a jump. A flat bench or any step does those, or nothing at all does.
 const NO_TILT_BENCH = /push[- ]?ups?\b|pushups?\b|plank|pushdown|push press|jump|against (the |a )?wall|on (a )?box|chair|smith bar|suspender|stability ball|step[- ]?up|treadmill|walk|run\b|sprint|bike|cycl/
 
+// "Chin" and "hanging" in names that are not pull-up bar work: neck chin tucks, exercises done
+// between chairs, and barbell/dumbbell lifts using the hanging band technique.
+const NO_PULL_UP_BAR = /\bchin\s+(tucks?|to\s+chest)\b|between chairs|hanging band/
+
 // Which accessories an exercise needs, e.g. ['bench', 'adjustable bench'] for "dumbbell incline
 // bench press" and ['bench'] for "dumbbell bench press". Incline and decline work on a bench needs
 // one that tilts (#1.4.5 "flat vs adjustable"), so a flat-bench gym is not offered it.
@@ -29,7 +33,7 @@ export function accessoriesOf(ex) {
   const tilt = /\bincline\b|\bdecline\b/.test(n) && !NO_TILT_BENCH.test(n)
   if (/\bbench\b/.test(n) || tilt) need.push('bench')
   if (tilt) need.push('adjustable bench')
-  if (/pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/.test(n)) need.push('pull-up bar')
+  if (/pull-up|pull up|chin-up|\bchin\b|hanging|dead hang|muscle-up|muscle up/.test(n) && !NO_PULL_UP_BAR.test(n)) need.push('pull-up bar')
   for (const a of Array.isArray(ex.nd) ? ex.nd : []) if (ACCESSORIES.includes(a) && !need.includes(a)) need.push(a)
   return need
 }

@@ -2412,6 +2412,7 @@ const mediaRoutes = {
 // and the blocklist (removed files plus every built-in catalogue file, by hash).
 const libStore = createLibraryStore({ dir: path.join(DATA, 'shared') });
 const equipStore = createEquipmentStore({ dir: DATA });
+coachJobs.setEquipmentStore(equipStore);
 const library = libraryRoutes({
   json, readBody, readSession, requireAdmin, isAdmin, audit, saveDb, origin: ORIGIN,
   userById: id => db.users.find(u => u.id === id) || null,

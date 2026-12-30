@@ -75,10 +75,13 @@ export default function CoachIntake() {
   const STEPS = reconsentOnly ? ['consent'] : [...(needConsent ? ['consent'] : []), 'goal', 'experience', 'days', 'length', 'equipment', 'limits', 'extras']
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
+  const gymProf = activeProfile(S)
+  const hasSavedGym = !!gymProf?.id
   const [p, setP] = useState(() => ({
     goal: null, experience: null, daysPerWeek: 3, preferredDays: defaultTrainingDays(3),
-    // A home gym already set up under Settings → Equipment is the best first guess here.
-    sessionMin: 60, equipment: (activeProfile(S)?.equipment || []).filter(e => EQUIPMENT.includes(e)), limitations: '', likes: '', dislikes: '', notes: '',
+    // When a saved gym profile is filtering, leave equipment empty so the Coach reads the full
+    // gym profile (machines, bench, pull-up bar, custom items) instead of truncating to 14 chips.
+    sessionMin: 60, equipment: hasSavedGym ? [] : (gymProf?.equipment || []).filter(e => EQUIPMENT.includes(e)), limitations: '', likes: '', dislikes: '', notes: '',
     ...(S.coach?.profile || {})
   }))
   const set = patch => setP(v => ({ ...v, ...patch }))
@@ -218,9 +221,20 @@ export default function CoachIntake() {
         <div className="ob-eyebrow">{t('Equipment')}</div>
         <h1 className="ob-h">{t('What can you train with?')}</h1>
         <p className="ob-p">{t('Pick everything you have access to. Leave it empty and the Coach will use the whole library.')}</p>
+        {hasSavedGym && (
+          <div className="ob-note" data-intake-gym style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+            <span>{t('Using {0} equipment', gymProf.name)}</span>
+            <Button type="button" size="sm" variant="tinted" onClick={() => nav('/equipment')}>{t('Equipment library')}</Button>
+          </div>
+        )}
         <div className="ob-chips">
           {EQUIPMENT.map(e => <button key={e} className={'chip' + (p.equipment.includes(e) ? ' on' : '')} onClick={() => toggleEq(e)}>{capFirst(t(e))}</button>)}
         </div>
+        {!hasSavedGym && (
+          <div style={{ marginTop: 12 }}>
+            <Button type="button" size="sm" variant="tinted" icon="kettlebell" onClick={() => nav('/equipment')}>{t('Equipment library')}</Button>
+          </div>
+        )}
       </>}
 
       {key === 'limits' && <>

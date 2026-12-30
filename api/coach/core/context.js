@@ -13,7 +13,7 @@
  *
  * No clock is read: `now` is handed in (epoch ms), so the server, the phone and the tests agree.
  */
-import { LIB_BY_ID } from './library.js';
+import { LIB_BY_ID, benchKind, hasPullUpBar } from './library.js';
 
 const DAY = 86400000;
 const iso = ms => new Date(ms).toISOString().slice(0, 10);
@@ -78,7 +78,7 @@ const cleanSizes = (v, max) => [...new Set(list(v).map(fin).filter(n => n > 0 &&
  * no counts) and the dumbbells it owns, in the profile's unit. Null when there is nothing to say.
  * The gym's name is the person's own text and stays home.
  */
-export function gymOf(S) {
+export function gymOf(S, gymLibrary = null) {
   const unit = S?.unit === 'lb' ? 'lb' : 'kg';
   const prof = S?.equipFilterOn ? list(S.equipProfiles).find(p => p && p.id === S.activeEquipId) : null;
   const equipment = list(prof?.equipment).filter(e => typeof e === 'string' && e).slice(0, 40).map(e => e.slice(0, 40));
@@ -86,14 +86,31 @@ export function gymOf(S) {
   const plates = plateMap ? cleanSizes(Object.entries(plateMap).filter(([k, n]) => fin(k) > 0 && fin(n) > 0).map(([k]) => k), MAX_SIZES) : [];
   const bells = isMap(S?.dumbbells?.[unit]) ? cleanSizes(S.dumbbells[unit].weights, MAX_BELLS) : [];
   const noDumbbells = S?.dumbbells?.none?.on === true;
-  if (!equipment.length && !plates.length && !bells.length && !noDumbbells) return null;
+  const bench = benchKind(S);
+  const noPullUpBar = !hasPullUpBar(S);
+  const items = [];
+  const seenItems = new Set();
+  for (const raw of list(gymLibrary?.items)) {
+    if (typeof raw !== 'string') continue;
+    const s = raw.trim().slice(0, 40);
+    if (!s) continue;
+    const k = s.toLowerCase();
+    if (seenItems.has(k)) continue;
+    seenItems.add(k);
+    items.push(s);
+    if (items.length >= 40) break;
+  }
+  if (!equipment.length && !plates.length && !bells.length && !noDumbbells && bench === 'adjustable' && !noPullUpBar && !items.length) return null;
   return {
     unit,
     ...(equipment.length ? { equipment } : {}),
     // No list of its own means a standard set (six pairs of each usual size), which is not news.
     ...(plates.length ? { plates } : {}),
     ...(bells.length ? { dumbbells: bells } : {}),
-    ...(noDumbbells ? { noDumbbells: true } : {})
+    ...(noDumbbells ? { noDumbbells: true } : {}),
+    ...(bench === 'flat' || bench === 'none' ? { bench } : {}),
+    ...(noPullUpBar ? { noPullUpBar: true } : {}),
+    ...(items.length ? { items } : {})
   };
 }
 

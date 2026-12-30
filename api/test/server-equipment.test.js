@@ -100,6 +100,8 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
   assert.equal(adminList.body.customCount, 0);
   assert.equal(adminList.body.allTotal, 126);
   assert.equal(adminList.body.canManage, true);
+  assert.equal(adminList.body.bodyParts.length, 11);
+  assert.ok(adminList.body.items.every(i => Array.isArray(i.bodyParts) && i.bodyParts.length > 0));
 
   const userList = await h.req('GET', '/api/equipment', { cookie: userCookie });
   assert.equal(userList.status, 200);
@@ -119,6 +121,42 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
   assert.equal(machines.status, 200);
   assert.equal(machines.body.total, 27);
   assert.ok(machines.body.items.every(i => i.category === 'machine'));
+
+  // Multi-body-part classification & faceted filtering
+  const chestEq = await h.req('GET', '/api/equipment?bodyPart=chest', { cookie: userCookie });
+  assert.equal(chestEq.status, 200);
+  const chestIds = new Set(chestEq.body.items.map(i => i.id));
+  assert.ok(chestIds.has('bi_dumbbell'));
+  assert.ok(chestIds.has('bi_mk-chest-press'));
+  assert.ok(chestIds.has('bi_mk-assisted-pullup'));
+  assert.ok(chestIds.has('bi_ext-swiss-bar'));
+  assert.ok(!chestIds.has('bi_mk-calf-raise'));
+
+  const backEq = await h.req('GET', '/api/equipment?bodyPart=back', { cookie: userCookie });
+  assert.equal(backEq.status, 200);
+  const backIds = new Set(backEq.body.items.map(i => i.id));
+  assert.ok(backIds.has('bi_dumbbell'));
+  assert.ok(backIds.has('bi_mk-assisted-pullup'));
+
+  const chestMachines = await h.req('GET', '/api/equipment?category=machine&bodyPart=chest', { cookie: userCookie });
+  assert.equal(chestMachines.status, 200);
+  assert.ok(chestMachines.body.items.length > 0);
+  assert.ok(chestMachines.body.items.every(i => i.category === 'machine' && i.bodyParts.includes('chest')));
+  const chestPress = chestMachines.body.items.find(i => i.id === 'bi_mk-chest-press');
+  assert.deepEqual(chestPress.bodyParts, ['chest']);
+
+  const tibBar = (await h.req('GET', '/api/equipment/bi_ext-tib-bar', { cookie: userCookie })).body.item;
+  assert.deepEqual(tibBar.bodyParts, ['lower legs']);
+
+  // Invalid bodyParts rejected
+  assert.equal((await h.req('POST', '/api/equipment', {
+    cookie: adminCookie,
+    body: { name: 'BadBP1', bodyParts: 'chest' },
+  })).status, 400);
+  assert.equal((await h.req('POST', '/api/equipment', {
+    cookie: adminCookie,
+    body: { name: 'BadBP2', bodyParts: ['wings'] },
+  })).status, 400);
 
   // Built-in media served with sandbox CSP and nosniff
   const svgRes = await h.req('GET', '/api/equipment/media/dumbbell.svg', { cookie: userCookie });
@@ -152,15 +190,28 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
     body: { name: 'FakePng', image: { mime: 'image/png', data: CLEAN_SVG_B64 } },
   })).status, 400);
 
-  // Admin creates item without image
+  // Admin creates item without image (with multi bodyParts deduplicated & ordered)
   const createdNoImg = await h.req('POST', '/api/equipment', {
     cookie: adminCookie,
-    body: { name: '自定义拉力器', enName: 'Custom Puller', category: 'other', aliases: '拉力器, Puller', description: '测试器械' },
+    body: {
+      name: '自定义拉力器',
+      enName: 'Custom Puller',
+      category: 'other',
+      bodyParts: ['upper arms', 'chest', 'chest'],
+      aliases: '拉力器, Puller',
+      description: '测试器械',
+    },
   });
   assert.equal(createdNoImg.status, 201);
   assert.equal(createdNoImg.body.item.builtin, false);
   assert.equal(createdNoImg.body.item.image, null);
   assert.deepEqual(createdNoImg.body.item.aliases, ['拉力器', 'Puller']);
+  assert.deepEqual(createdNoImg.body.item.bodyParts, ['chest', 'upper arms']);
+
+  const customChest = await h.req('GET', '/api/equipment?bodyPart=chest', { cookie: userCookie });
+  assert.ok(customChest.body.items.some(i => i.id === createdNoImg.body.item.id));
+  const customArms = await h.req('GET', '/api/equipment?bodyPart=' + encodeURIComponent('upper arms'), { cookie: userCookie });
+  assert.ok(customArms.body.items.some(i => i.id === createdNoImg.body.item.id));
 
   // Admin creates item with valid PNG
   const createdPng = await h.req('POST', '/api/equipment', {
@@ -207,6 +258,46 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
   assert.ok(ropeItem.body.item.exerciseIds.length > 0);
   assert.equal(ropeItem.body.item.exerciseCount, ropeItem.body.item.exerciseIds.length);
 
+  // Regression checks for audited equipment -> exercise mappings
+  const ezItem = (await h.req('GET', '/api/equipment/bi_att-ez-attachment', { cookie: userCookie })).body.item;
+  assert.equal(ezItem.exerciseCount, 7);
+  assert.ok(ezItem.exerciseIds.includes('9492'));
+  assert.ok(!ezItem.exerciseIds.includes('0241'));
+  assert.ok(!ezItem.exerciseIds.includes('2954'));
+
+  const headItem = (await h.req('GET', '/api/equipment/bi_sub-head-harness', { cookie: userCookie })).body.item;
+  assert.equal(headItem.exerciseCount, 7);
+  assert.ok(!headItem.exerciseIds.includes('3860'));
+  assert.ok(!headItem.exerciseIds.includes('6072'));
+
+  const chainsItem = (await h.req('GET', '/api/equipment/bi_miss-chains', { cookie: userCookie })).body.item;
+  assert.ok(!chainsItem.exerciseIds.includes('6793'));
+
+  const stoneItem = (await h.req('GET', '/api/equipment/bi_sub-atlas-stone', { cookie: userCookie })).body.item;
+  assert.ok(stoneItem.exerciseIds.includes('2724'));
+  assert.ok(stoneItem.exerciseIds.includes('2722'));
+
+  const rackItem = (await h.req('GET', '/api/equipment/bi_st-power-rack', { cookie: userCookie })).body.item;
+  assert.ok(!rackItem.exerciseIds.includes('1165'));
+
+  const slantItem = (await h.req('GET', '/api/equipment/bi_miss-slant-board', { cookie: userCookie })).body.item;
+  assert.ok(!slantItem.exerciseIds.includes('4581'));
+
+  const ladderItem = (await h.req('GET', '/api/equipment/bi_ext-agility-ladder', { cookie: userCookie })).body.item;
+  assert.ok(ladderItem.exerciseIds.includes('5972'));
+  assert.ok(ladderItem.exerciseIds.includes('5973'));
+
+  const camberedItem = (await h.req('GET', '/api/equipment/bi_ext-cambered-bar', { cookie: userCookie })).body.item;
+  assert.ok(camberedItem.exerciseIds.includes('0248'));
+
+  const vikingItem = (await h.req('GET', '/api/equipment/bi_ext-viking-press', { cookie: userCookie })).body.item;
+  assert.ok(vikingItem.exerciseIds.includes('2719'));
+
+  const slamItem = (await h.req('GET', '/api/equipment/bi_ext-slam-ball', { cookie: userCookie })).body.item;
+  assert.ok(!slamItem.exerciseIds.includes('0255'));
+  assert.ok(slamItem.exerciseIds.includes('2458'));
+  assert.ok(slamItem.exerciseIds.includes('1354'));
+
   assert.equal((await h.req('GET', '/api/equipment/bi_unknown', { cookie: userCookie })).status, 404);
   assert.equal((await h.req('GET', '/api/equipment/bi_dumbbell')).status, 401);
 
@@ -222,17 +313,19 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
 
   const patched = await h.req('PATCH', `/api/equipment/${createdNoImg.body.item.id}`, {
     cookie: adminCookie,
-    body: { exerciseIds: ['0025', '0043', '0025'] },
+    body: { exerciseIds: ['0025', '0043', '0025'], bodyParts: ['back', 'shoulders'] },
   });
   assert.equal(patched.status, 200);
   assert.deepEqual(patched.body.item.exerciseIds, ['0025', '0043']);
   assert.equal(patched.body.item.exerciseCount, 2);
+  assert.deepEqual(patched.body.item.bodyParts, ['back', 'shoulders']);
 
   // Persistence check with fresh store instance
   const reloadedStore = createEquipmentStore({ dir: h.dataDir });
   const reloaded = reloadedStore.list({ source: 'custom' });
   assert.equal(reloaded.total, 3);
   assert.deepEqual(reloadedStore.get(createdNoImg.body.item.id)?.exerciseIds, ['0025', '0043']);
+  assert.deepEqual(reloadedStore.get(createdNoImg.body.item.id)?.bodyParts, ['back', 'shoulders']);
 
   // Normal user cannot delete; built-in cannot be deleted
   assert.equal((await h.req('DELETE', `/api/equipment/${createdPng.body.item.id}`, { cookie: userCookie })).status, 403);

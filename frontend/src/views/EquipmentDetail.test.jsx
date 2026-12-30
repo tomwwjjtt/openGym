@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEF, useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import Modals from '../components/Modals.jsx'
+import { clearEquipmentCatalogCache } from '../lib/equipment-api.js'
 import EquipmentDetail from './EquipmentDetail.jsx'
 
 const apiMock = vi.hoisted(() => vi.fn())
@@ -30,6 +31,7 @@ const CUSTOM_EQ = {
   name: 'Custom Station',
   enName: 'Custom Station',
   category: 'other',
+  bodyParts: ['chest'],
   catalogueKey: '',
   matchType: 'ids',
   exerciseIds: ['0025'],
@@ -45,6 +47,7 @@ const DUMBBELL_EQ = {
   name: '哑铃',
   enName: 'dumbbell',
   category: 'core',
+  bodyParts: ['chest', 'back', 'shoulders'],
   catalogueKey: 'dumbbell',
   matchType: 'eq',
   exerciseIds: [],
@@ -68,6 +71,7 @@ const mount = initialEntry => {
 beforeEach(() => {
   apiMock.mockReset()
   detailSheetMock.mockReset()
+  clearEquipmentCatalogCache()
   originalS = useStore.getState().S
   useStore.setState({ S: structuredClone(DEF) })
   useUI.setState({ sheets: [] })
@@ -91,8 +95,11 @@ describe('EquipmentDetail view', () => {
     await flush()
 
     expect(apiMock).toHaveBeenCalledWith('/api/equipment/bi_dumbbell', expect.any(Object))
+    expect(host.querySelector('[data-eq-bp]')).toBeNull()
     expect(host.querySelector('[data-eq-link]')).toBeNull()
     expect(host.querySelector('[data-eq-del]')).toBeNull()
+    expect(host.querySelector('.eq-hero .eq-bps')?.textContent).toContain('Chest')
+    expect(host.querySelector('.eq-hero .eq-bps')?.textContent).toContain('Back')
     expect(host.querySelectorAll('.item').length).toBeGreaterThan(0)
 
     // Filter by body part
@@ -105,13 +112,30 @@ describe('EquipmentDetail view', () => {
     // Tap first exercise row to open detail sheet
     act(() => host.querySelector('.item .tap-main').click())
     expect(detailSheetMock).toHaveBeenCalledTimes(1)
+
+    // Toggle into My gym from detail header
+    apiMock.mockResolvedValue({ items: [DUMBBELL_EQ] })
+    const gymBtn = host.querySelector('[data-eq-gym-toggle]')
+    expect(gymBtn).toBeTruthy()
+    expect(gymBtn.getAttribute('aria-pressed')).toBe('false')
+    await act(async () => { gymBtn.click() })
+    await flush()
+    expect(gymBtn.getAttribute('aria-pressed')).toBe('true')
+    expect(useStore.getState().S.equipFilterOn).toBe(true)
+    expect(useStore.getState().S.equipProfiles[0].libraryIds).toEqual(['bi_dumbbell'])
   })
 
-  it('lets admins link exercises via PATCH and delete custom equipment via DELETE', async () => {
+  it('lets admins edit body parts, link exercises via PATCH, and delete custom equipment via DELETE', async () => {
     apiMock.mockImplementation((url, opts) => {
       if (opts?.method === 'PATCH') {
         const body = JSON.parse(opts.body)
-        return Promise.resolve({ item: { ...CUSTOM_EQ, exerciseIds: body.exerciseIds, exerciseCount: body.exerciseIds.length } })
+        return Promise.resolve({
+          item: {
+            ...CUSTOM_EQ,
+            ...(body.bodyParts ? { bodyParts: body.bodyParts } : {}),
+            ...(body.exerciseIds ? { exerciseIds: body.exerciseIds, exerciseCount: body.exerciseIds.length } : {}),
+          },
+        })
       }
       if (opts?.method === 'DELETE') return Promise.resolve({ ok: true, id: CUSTOM_EQ.id })
       return Promise.resolve({ item: CUSTOM_EQ, canManage: true })
@@ -120,9 +144,26 @@ describe('EquipmentDetail view', () => {
     mount(`/equipment/${CUSTOM_EQ.id}`)
     await flush()
 
+    expect(host.querySelector('[data-eq-bp]')).toBeTruthy()
     expect(host.querySelector('[data-eq-link]')).toBeTruthy()
     expect(host.querySelector('[data-eq-del]')).toBeTruthy()
     expect(host.textContent).toContain('barbell bench press')
+
+    // Edit body parts via PATCH
+    act(() => host.querySelector('[data-eq-bp]').click())
+    await flush()
+    const bpBtn = [...host.querySelectorAll('#modal-root .eq-form fieldset button')].find(b => b.textContent === 'Back')
+    expect(bpBtn).toBeTruthy()
+    act(() => bpBtn.click())
+    await flush()
+    const bpSaveBtn = [...host.querySelectorAll('#modal-root button')].find(b => b.textContent === 'Save')
+    await act(async () => bpSaveBtn.click())
+    await flush()
+
+    const bpPatch = apiMock.mock.calls.find(c => c[1]?.method === 'PATCH' && JSON.parse(c[1].body).bodyParts)
+    expect(bpPatch).toBeTruthy()
+    expect(bpPatch[0]).toBe(`/api/equipment/${CUSTOM_EQ.id}`)
+    expect(JSON.parse(bpPatch[1].body).bodyParts).toEqual(['chest', 'back'])
 
     // Open link sheet and toggle another exercise
     act(() => host.querySelector('[data-eq-link]').click())
@@ -135,7 +176,7 @@ describe('EquipmentDetail view', () => {
     await act(async () => saveBtn.click())
     await flush()
 
-    const patchCall = apiMock.mock.calls.find(c => c[1]?.method === 'PATCH')
+    const patchCall = apiMock.mock.calls.find(c => c[1]?.method === 'PATCH' && JSON.parse(c[1].body).exerciseIds)
     expect(patchCall).toBeTruthy()
     expect(patchCall[0]).toBe(`/api/equipment/${CUSTOM_EQ.id}`)
     expect(JSON.parse(patchCall[1].body).exerciseIds.length).toBe(2)

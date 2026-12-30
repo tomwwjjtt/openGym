@@ -12,8 +12,9 @@ export function equipmentRoutes({ json, readBody, readSession, requireAdmin, isA
       const url = new URL(req.url, 'http://x');
       const q = url.searchParams.get('q') || '';
       const category = url.searchParams.get('category') || '';
+      const bodyPart = url.searchParams.get('bodyPart') || '';
       const source = url.searchParams.get('source') || 'all';
-      return json(res, 200, { ...store.list({ q, category, source }), canManage: isAdmin(user) });
+      return json(res, 200, { ...store.list({ q, category, bodyPart, source }), canManage: isAdmin(user) });
     },
 
     'POST /api/equipment': async (req, res) => {

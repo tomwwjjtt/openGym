@@ -342,6 +342,36 @@ function finish(job, result) {
 let onProposal = null;
 export function setProposalHook(fn) { onProposal = fn; }
 
+let equipStore = null;
+export function setEquipmentStore(store) { equipStore = store; }
+
+function resolveGymLibrary(S) {
+  if (!equipStore || !S?.equipFilterOn || !Array.isArray(S.equipProfiles)) return null;
+  const prof = S.equipProfiles.find(p => p && p.id === S.activeEquipId);
+  if (!Array.isArray(prof?.libraryIds) || !prof.libraryIds.length) return null;
+  const items = [];
+  const seenItems = new Set();
+  const exerciseIds = [];
+  const seenEx = new Set();
+  for (const id of prof.libraryIds.slice(0, 200)) {
+    const it = equipStore.get(id);
+    if (!it || (it.matchType !== 'ids' && it.builtin)) continue;
+    const label = (it.enName || it.name || '').trim().slice(0, 40);
+    if (label && items.length < 40) {
+      const k = label.toLowerCase();
+      if (!seenItems.has(k)) { seenItems.add(k); items.push(label); }
+    }
+    if (Array.isArray(it.exerciseIds)) {
+      for (const eid of it.exerciseIds) {
+        if (typeof eid !== 'string' || !eid || seenEx.has(eid)) continue;
+        seenEx.add(eid);
+        exerciseIds.push(eid);
+      }
+    }
+  }
+  return (items.length || exerciseIds.length) ? { items, exerciseIds } : null;
+}
+
 /* ---------- execution ---------- */
 
 async function execute(job) {
@@ -384,6 +414,7 @@ async function execute(job) {
     vitals: job.vitals,
     routines: job.routines,
     web: useWeb,
+    gymLibrary: resolveGymLibrary(S),
     // The app says which language it is in. A scheduled review has no app behind it: a profile
     // that never picked a language then gets the instance's DEFAULT_LANG, like its screens do.
     lang: job.lang || (S.langAuto === true ? payloadLib.langTag(process.env.DEFAULT_LANG) : null),

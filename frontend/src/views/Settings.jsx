@@ -2011,6 +2011,7 @@ function profileLine(p) {
 }
 
 function EquipmentCard({ S, update }) {
+  const nav = useNavigate()
   const toast = useUI(s => s.toast)
   const profiles = S.equipProfiles || []
   const setBench = kind => update(s => {
@@ -2086,6 +2087,7 @@ function EquipmentCard({ S, update }) {
         <button className="iconbtn" aria-label={t('Delete {0}', said(p.name))} onClick={ev => { ev.stopPropagation(); remove(p) }}><Icon name="trash" /></button>
       </Row>
     ))}
+    <Row icon="kettlebell" iconTint="var(--acc)" title={t('Equipment library')} accessory="chevron" onClick={() => nav('/equipment')} />
     <Row icon="plus" iconTint="var(--acc)" title={t('Add equipment profile')} accessory="chevron" onClick={() => equipmentProfileSheet(null)} />
   </Section>
   {!profiles.length && <p className="sect-f">{t('Train in more than one place? Add a profile for each gym and each keeps its own plates, dumbbells and bars.')}</p>}

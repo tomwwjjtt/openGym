@@ -469,6 +469,19 @@ describe('CoachIntake — the answers themselves', () => {
     expect(mocks.S.coach.profile.equipment).toEqual([chips[2].textContent.toLowerCase()])
   })
 
+  it('shows active gym banner and leaves profile.equipment empty when a saved gym is filtering', () => {
+    mocks.S.equipFilterOn = true
+    mocks.S.activeEquipId = 'gym1'
+    mocks.S.equipProfiles = [{ id: 'gym1', name: 'My Home Gym', equipment: ['dumbbell', 'barbell'], accV: 3 }]
+    mount(); walkTo('Equipment')
+    const banner = host.querySelector('[data-intake-gym]')
+    expect(banner).toBeTruthy()
+    expect(banner.textContent).toContain('My Home Gym')
+    expect(all('.ob-chips .chip.on')).toHaveLength(0)
+    walkTo('Almost there'); cont()
+    expect(mocks.S.coach.profile.equipment).toEqual([])
+  })
+
   it('the quick length chips and the two wheels write the same field', () => {
     mount(); walkTo('Session length')
     tap('.ob-quick .chip', '90')
