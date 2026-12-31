@@ -63,7 +63,11 @@ import { libraryConfig, publicLibraryConfig } from './library/config.js';
 import { createLibraryStore } from './library/store.js';
 import { libraryRoutes } from './library/routes.js';
 import { createEquipmentStore } from './equipment/store.js';
+import { createEquipmentUsageStore } from './equipment/usage.js';
+import { createEquipmentRecognizer } from './equipment/recognize.js';
 import { equipmentRoutes } from './equipment/routes.js';
+import { adapterFor } from './coach/adapters/index.js';
+import { fetchFor } from './coach/node-fetch.js';
 import { currentConsent } from './consent.js';
 import { oidcConfig } from './oidc/config.js';
 import { createProvider } from './oidc/provider.js';
@@ -2412,6 +2416,17 @@ const mediaRoutes = {
 // and the blocklist (removed files plus every built-in catalogue file, by hash).
 const libStore = createLibraryStore({ dir: path.join(DATA, 'shared') });
 const equipStore = createEquipmentStore({ dir: DATA });
+const equipUsageStore = createEquipmentUsageStore({
+  dir: DATA,
+  userNameOf: uid => db.users.find(u => u.id === uid)?.name || null,
+});
+const equipRecognizer = createEquipmentRecognizer({
+  store: equipStore,
+  usageStore: equipUsageStore,
+  coachConfig,
+  adapterFor,
+  fetchFor,
+});
 coachJobs.setEquipmentStore(equipStore);
 const library = libraryRoutes({
   json, readBody, readSession, requireAdmin, isAdmin, audit, saveDb, origin: ORIGIN,
@@ -3762,8 +3777,12 @@ const routes = {
   ...library.routes,
 
   /* ---------- equipment library ---------- */
-  // equipment/routes.js: 126 built-in items + admin-managed custom items shared server-wide.
-  ...equipmentRoutes({ json, readBody, readSession, requireAdmin, isAdmin, audit, store: equipStore }),
+  // equipment/routes.js: 126 built-in items + shared custom items + AI multi-image recognition.
+  ...equipmentRoutes({
+    json, readBody, readSession, requireAdmin, isAdmin, audit, store: equipStore,
+    usageStore: equipUsageStore,
+    recognizer: equipRecognizer,
+  }),
 
   /* ---------- photos & videos ---------- */
   // Absent, not refusing, when MEDIA_UPLOADS=0: a 404 is what a server from before the feature

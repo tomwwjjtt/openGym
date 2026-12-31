@@ -72,11 +72,16 @@ export const geminiSpec = {
   // type and the validator instead of a guaranteed 400.
   // Web research is Grounding with Google Search. Older models refuse a JSON mime type next to a
   // tool, so a grounded request asks for JSON in the prompt alone and the parser and validator judge it.
-  body: ({ prompt, system, schema, maxTokens, web }) => {
+  body: ({ prompt, system, rawSystem, images, schema, maxTokens, web }) => {
     const responseSchema = schema && !web ? geminiSchema(schema) : null;
     return {
-      systemInstruction: { parts: [{ text: system ? SYSTEM_PROMPT + '\n\n' + system : SYSTEM_PROMPT }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      systemInstruction: { parts: [{ text: rawSystem != null ? rawSystem : (system ? SYSTEM_PROMPT + '\n\n' + system : SYSTEM_PROMPT) }] },
+      contents: [{
+        role: 'user',
+        parts: Array.isArray(images) && images.length
+          ? [...images.map(img => ({ inlineData: { mimeType: img.mime, data: img.base64 } })), { text: prompt }]
+          : [{ text: prompt }]
+      }],
       ...(web ? { tools: [{ google_search: {} }] } : {}),
       generationConfig: {
         ...(web ? {} : { responseMimeType: 'application/json' }),

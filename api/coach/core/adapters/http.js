@@ -128,10 +128,10 @@ export const modelSubstitute = (id, cfg, model) => substitutes.get(substituteKey
  * rung that changes anything, and only on a spec that opts in (`compatLadder`), since OpenAI and
  * the other hosted APIs always say what is wrong. The rungs that worked are remembered per
  * provider, endpoint and model, here for the server and in the device file on the phone. */
-export const COMPAT_STEPS = Object.freeze(['strict', 'json_object', 'tokens', 'temperature', 'plain', 'non_reasoning']);
+export const COMPAT_STEPS = Object.freeze(['strict', 'json_object', 'tokens', 'temperature', 'plain', 'non_reasoning', 'reasoning_effort']);
 // A native thinking toggle is not portable: use it only after an explicit refusal,
 // never as a guess while walking a generic gateway's compatibility ladder.
-const GENERIC_COMPAT_STEPS = COMPAT_STEPS.filter(s => s !== 'non_reasoning');
+const GENERIC_COMPAT_STEPS = COMPAT_STEPS.filter(s => s !== 'non_reasoning' && s !== 'reasoning_effort');
 const compatProfiles = new Map();
 const compatKey = (id, base, model) => `${id} ${base} ${model}`;
 const cleanSteps = steps => (Array.isArray(steps) ? COMPAT_STEPS.filter(s => steps.includes(s)) : []);
@@ -151,6 +151,7 @@ function namedRungs(msg) {
   // may have: "too many optional parameters (26), limit 24". The schema itself is the problem.
   if (/optional param(?:eter)?s?\b|too many (?:optional )?param/i.test(msg)) return ['json_object', 'plain'];
   if (/max_(?:completion_)?tokens/i.test(msg)) return ['tokens'];
+  if (/reasoning_effort/i.test(msg)) return ['reasoning_effort'];
   if (/temperature/i.test(msg)) return ['temperature'];
   // MiniMax refuses a union type in the schema with "invalid params, Mismatch type string with
   // value array" and never says "schema" (#928).
@@ -392,7 +393,7 @@ export function httpAdapter(spec) {
      * native HTTP and a test can hand in a fake.
      */
     async invoke(opts = {}) {
-      const { cfg, prompt, system, schema, env, model, timeoutMs = DEFAULT_TIMEOUT_MS, maxTokens = MAX_OUTPUT_TOKENS, fetch: fetchImpl = globalThis.fetch, signal } = opts;
+      const { cfg, prompt, system, rawSystem = null, images = null, schema, schemaName = null, reasoningEffort = null, env, model, timeoutMs = DEFAULT_TIMEOUT_MS, maxTokens = MAX_OUTPUT_TOKENS, fetch: fetchImpl = globalThis.fetch, signal } = opts;
       const base = adapter.baseUrl(cfg);
       if (!base) return { code: -1, text: '', stderr: `no endpoint configured for ${id}`, spawnError: true };
       const key = keyOf(env);
@@ -403,8 +404,9 @@ export function httpAdapter(spec) {
 
       const streamKey = () => `${id} ${base} ${chosen}`;
       let useStream = !!spec.stream && opts.stream !== false && !noStream.has(streamKey());
+      const imgList = Array.isArray(images) && images.length ? images : null;
       const build = () => {
-        const b = spec.body({ model: chosen, prompt, system: system || null, schema: schema || null, maxTokens, base, ...(opts.web ? { web: true } : {}) });
+        const b = spec.body({ model: chosen, prompt, system: system || null, rawSystem, images: imgList, schema: schema || null, schemaName, reasoningEffort, maxTokens, base, ...(opts.web ? { web: true } : {}) });
         return useStream ? spec.stream.body(b) : b;
       };
       // Drops the stream for this endpoint and model, remembered; true when that changed anything.

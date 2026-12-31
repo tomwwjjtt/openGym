@@ -45,12 +45,15 @@ const BUILTIN_FILE = path.join(HERE, 'builtin.json');
 const BUILTIN_ASSETS = path.join(HERE, 'assets');
 
 export class EquipmentError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, extra = null) {
     super(message || code);
     this.status = status;
     this.code = code;
+    this.extra = extra;
   }
 }
+
+export const normalizeEqName = s => String(s || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
 
 function cleanStr(v, maxLen) {
   if (v == null) return '';
@@ -108,17 +111,17 @@ function cleanExerciseIds(raw) {
   return out;
 }
 
-function isValidPng(buf) {
+export function isValidPng(buf) {
   return buf.length >= 8
     && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47
     && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a;
 }
 
-function isValidJpeg(buf) {
+export function isValidJpeg(buf) {
   return buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
 }
 
-function isValidWebp(buf) {
+export function isValidWebp(buf) {
   return buf.length >= 12
     && buf.toString('ascii', 0, 4) === 'RIFF'
     && buf.toString('ascii', 8, 12) === 'WEBP';
@@ -299,6 +302,17 @@ export function createEquipmentStore({ dir }) {
     };
   }
 
+  function findDuplicate(name, enName) {
+    const keys = new Set([normalizeEqName(name), normalizeEqName(enName)].filter(Boolean));
+    if (!keys.size) return null;
+    for (const it of [...customItems, ...builtinItems]) {
+      const n = normalizeEqName(it.name);
+      const en = normalizeEqName(it.enName);
+      if ((n && keys.has(n)) || (en && keys.has(en))) return project(it);
+    }
+    return null;
+  }
+
   function add(input, user) {
     if (!input || typeof input !== 'object') {
       throw new EquipmentError(400, 'invalid-input', 'expected JSON object');
@@ -309,6 +323,8 @@ export function createEquipmentStore({ dir }) {
     const name = cleanStr(input.name, MAX_NAME_LEN);
     if (!name) throw new EquipmentError(400, 'name-required', 'equipment name is required');
     const enName = cleanStr(input.enName, MAX_NAME_LEN);
+    const dup = findDuplicate(name, enName);
+    if (dup) throw new EquipmentError(409, 'duplicate', 'equipment already exists', { item: dup });
     const categoryRaw = input.category == null || input.category === '' ? 'other' : String(input.category).trim().toLowerCase();
     if (!EQUIPMENT_CATEGORIES.includes(categoryRaw)) {
       throw new EquipmentError(400, 'invalid-category', 'unknown equipment category');
@@ -420,5 +436,5 @@ export function createEquipmentStore({ dir }) {
     return null;
   }
 
-  return { list, get, add, update, remove, getMedia };
+  return { list, get, findDuplicate, add, update, remove, getMedia };
 }

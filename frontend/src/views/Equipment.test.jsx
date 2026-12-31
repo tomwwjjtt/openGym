@@ -111,6 +111,8 @@ describe('Equipment view', () => {
 
     expect(apiMock).toHaveBeenCalledWith('/api/equipment', expect.any(Object))
     expect(host.querySelector('[data-eq-add]')).toBeNull()
+    expect(host.querySelector('[data-eq-usage]')).toBeNull()
+    expect(host.querySelector('[data-eq-gym-bar] [data-eq-scan]')).toBeTruthy()
     expect(host.textContent).toContain('dumbbell')
     // Card renders up to 3 body part tags + overflow count
     const bpTags = host.querySelector('.eq-card .eq-bps')
@@ -166,6 +168,8 @@ describe('Equipment view', () => {
 
     const addBtn = host.querySelector('[data-eq-add]')
     expect(addBtn).toBeTruthy()
+    expect(host.querySelector('[data-eq-usage]')).toBeTruthy()
+    expect(host.querySelector('[data-eq-gym-bar] [data-eq-scan]')).toBeTruthy()
 
     act(() => addBtn.click())
     await flush()

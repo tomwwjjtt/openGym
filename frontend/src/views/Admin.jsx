@@ -15,6 +15,8 @@ import { adminT, adminSentence } from '../lib/admin-i18n.js'
 import AdminCoach from './AdminCoach.jsx'
 import AdminCommunity from './AdminCommunity.jsx'
 import AdminOidc from '../components/AdminOidc.jsx'
+import EquipmentUsageSheet from '../components/EquipmentUsageSheet.jsx'
+import { fetchEquipmentUsage } from '../lib/equipment-api.js'
 import '../admin.css'
 
 // Admin-only operator dashboard (owner passkey + admin flag; guarded again server-side).
@@ -556,6 +558,31 @@ function AuditCard({ tick, owner }) {
   </div>
 }
 
+function EquipmentUsageCard({ tick, openSheet }) {
+  useLang()
+  const [usage, setUsage] = useState(null)
+  useEffect(() => {
+    let alive = true
+    fetchEquipmentUsage().then(r => { if (alive && r && typeof r === 'object') setUsage(r) }).catch(() => {})
+    return () => { alive = false }
+  }, [tick])
+  if (!usage) return null
+  return <div className="card">
+    <div className="row between">
+      <h2 style={{ margin: 0 }}>{adminT('Equipment recognition usage')}</h2>
+      <Button size="sm" variant="tinted" icon="chart" onClick={() => openSheet(close => <EquipmentUsageSheet close={close} />, { kind: 'center', wide: true })}>
+        {adminT('View details')}
+      </Button>
+    </div>
+    <div className="adm-lead">{adminT('Quota: {0} scans/hour per user', fmtNum(usage.hourlyLimit || 20))}</div>
+    <div className="tiles" style={{ textAlign: 'start' }}>
+      <div className="tile"><div className="l">{adminT('Total scans')}</div><div className="v v-sm">{fmtNum(usage.totals?.requests || 0)}</div></div>
+      <div className="tile"><div className="l">{adminT('Last hour')}</div><div className="v v-sm">{fmtNum(usage.lastHour?.requests || 0)}</div></div>
+      <div className="tile"><div className="l">{adminT('Today')}</div><div className="v v-sm">{fmtNum(usage.today?.requests || 0)}</div></div>
+    </div>
+  </div>
+}
+
 export default function Admin() {
   useLang()
   const nav = useNavigate()
@@ -645,6 +672,8 @@ export default function Admin() {
     {/* The Coach setup. Renders nothing at all unless the instance offers the Coach, so an admin
         page on a box that never enabled it is byte-for-byte the page it was before. */}
     <div ref={coachRef} className="adm-coach-anchor"><AdminCoach /></div>
+
+    <EquipmentUsageCard tick={tick} openSheet={openSheet} />
 
     {!regClosed && <InvitesCard invites={invites} reload={loadInvites} inviteOnly={inviteOnly} />}
 

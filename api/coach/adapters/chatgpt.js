@@ -102,7 +102,7 @@ export default {
     return { ok: true, models: list.filter(Boolean) };
   },
 
-  async invoke({ prompt, system, schema, model, timeoutMs = 5 * 60000, fetch: fetchImpl = globalThis.fetch, signal }) {
+  async invoke({ prompt, system, rawSystem = null, images = null, schema, schemaName = null, model, timeoutMs = 5 * 60000, fetch: fetchImpl = globalThis.fetch, signal }) {
     if (signal?.aborted) return { code: 1, text: '', stderr: 'cancelled', timedOut: false };
     const s = await sessionFor(fetchImpl);
     if (!s.ok) return { code: 1, text: '', stderr: '401 ' + s.error, timedOut: false };
@@ -112,7 +112,7 @@ export default {
       chosen = m.ok ? m.models[0] : null;
       if (!chosen) return { code: 1, text: '', stderr: m.error || 'no model available on this ChatGPT plan', timedOut: m.error === 'timed out' };
     }
-    const body = plan.responsesBody({ model: chosen, prompt, instructions: system ? SYSTEM_PROMPT + '\n\n' + system : SYSTEM_PROMPT, schema });
+    const body = plan.responsesBody({ model: chosen, prompt, images, instructions: rawSystem != null ? rawSystem : (system ? SYSTEM_PROMPT + '\n\n' + system : SYSTEM_PROMPT), schema, schemaName });
     const { res, text: raw, error, timedOut } = await call(fetchImpl, API + '/responses', {
       method: 'POST', headers: { authorization: 'Bearer ' + s.cred.token, 'content-type': 'application/json', accept: 'text/event-stream' }, body: JSON.stringify(body)
     }, timeoutMs, signal);

@@ -93,13 +93,14 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
   assert.equal(loginUser.status, 200);
   const userCookie = loginUser.cookie;
 
-  // Admin and normal user both see 126 built-in items; only admin has canManage: true
+  // Admin and normal user both see 126 built-in items; only admin has canManage: true, both have canAdd: true
   const adminList = await h.req('GET', '/api/equipment', { cookie: adminCookie });
   assert.equal(adminList.status, 200);
   assert.equal(adminList.body.builtinCount, 126);
   assert.equal(adminList.body.customCount, 0);
   assert.equal(adminList.body.allTotal, 126);
   assert.equal(adminList.body.canManage, true);
+  assert.equal(adminList.body.canAdd, true);
   assert.equal(adminList.body.bodyParts.length, 11);
   assert.ok(adminList.body.items.every(i => Array.isArray(i.bodyParts) && i.bodyParts.length > 0));
 
@@ -107,6 +108,7 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
   assert.equal(userList.status, 200);
   assert.equal(userList.body.builtinCount, 126);
   assert.equal(userList.body.canManage, false);
+  assert.equal(userList.body.canAdd, true);
 
   // Query filtering
   const zhSearch = await h.req('GET', '/api/equipment?q=' + encodeURIComponent('哑铃'), { cookie: userCookie });
@@ -170,11 +172,31 @@ test('equipment library API: auth, 126 built-ins, filters, admin-only mutations,
   assert.ok([400, 404].includes((await h.req('GET', '/api/equipment/media/..%2Fdb.json', { cookie: userCookie })).status));
   assert.equal((await h.req('GET', '/api/equipment/media/does-not-exist.svg', { cookie: userCookie })).status, 404);
 
-  // Normal user cannot add equipment
-  assert.equal((await h.req('POST', '/api/equipment', {
+  // Normal user can add shared equipment; duplicate name returns 409 with existing item
+  const userCreated = await h.req('POST', '/api/equipment', {
     cookie: userCookie,
-    body: { name: 'Forbidden Bar' },
-  })).status, 403);
+    body: { name: '共享钟摆架', enName: 'Shared Pendulum' },
+  });
+  assert.equal(userCreated.status, 201);
+  const adminSeesUserItem = await h.req('GET', '/api/equipment?source=custom', { cookie: adminCookie });
+  assert.ok(adminSeesUserItem.body.items.some(i => i.id === userCreated.body.item.id));
+  const dupRes = await h.req('POST', '/api/equipment', {
+    cookie: adminCookie,
+    body: { name: 'shared pendulum' },
+  });
+  assert.equal(dupRes.status, 409);
+  assert.equal(dupRes.body.code, 'duplicate');
+  assert.equal(dupRes.body.item.id, userCreated.body.item.id);
+  // Clean up so later customCount assertions stay at 3
+  assert.equal((await h.req('DELETE', `/api/equipment/${userCreated.body.item.id}`, { cookie: adminCookie })).status, 200);
+
+  // Admin usage endpoint is strictly admin-only
+  assert.equal((await h.req('GET', '/api/admin/equipment/usage')).status, 401);
+  assert.equal((await h.req('GET', '/api/admin/equipment/usage', { cookie: userCookie })).status, 403);
+  const usageRes = await h.req('GET', '/api/admin/equipment/usage', { cookie: adminCookie });
+  assert.equal(usageRes.status, 200);
+  assert.equal(usageRes.body.hourlyLimit, 20);
+  assert.equal(usageRes.body.totals.requests, 0);
 
   // Malicious SVG & invalid magic bytes rejected
   assert.equal((await h.req('POST', '/api/equipment', {

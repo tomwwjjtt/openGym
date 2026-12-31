@@ -163,11 +163,16 @@ export async function revokeCredential(fetchImpl, cred) {
  * the rules in `instructions`, and none of the fields the preview refuses (max_output_tokens,
  * temperature, metadata, ...; siwc/token-sharing-open-source/preview-limitations).
  */
-export function responsesBody({ model, prompt, instructions, schema }) {
+export function responsesBody({ model, prompt, images, instructions, schema, schemaName }) {
   return {
     model, instructions, store: false, stream: true,
-    input: [{ role: 'user', content: prompt }],
-    ...(schema ? { text: { format: { type: 'json_schema', name: 'coach_answer', schema, strict: false } } } : { text: { format: { type: 'json_object' } } })
+    input: [{
+      role: 'user',
+      content: Array.isArray(images) && images.length
+        ? [{ type: 'input_text', text: prompt }, ...images.map(img => ({ type: 'input_image', image_url: `data:${img.mime};base64,${img.base64}` }))]
+        : prompt
+    }],
+    ...(schema ? { text: { format: { type: 'json_schema', name: schemaName || 'coach_answer', schema, strict: false } } } : { text: { format: { type: 'json_object' } } })
   };
 }
 /** The answer text of a Responses stream, or why there is none. `events` are { event, data }. */

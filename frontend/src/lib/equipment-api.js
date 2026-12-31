@@ -106,3 +106,16 @@ export function equipmentImageUrl(p) {
   if (!p) return ''
   return appBase().replace(/\/$/, '') + p
 }
+
+export function recognizeEquipmentImages({ images, lang, signal } = {}) {
+  return api('/api/equipment/recognize', {
+    method: 'POST',
+    body: JSON.stringify({ images, ...(lang ? { lang } : {}) }),
+    timeout: 180000,
+    signal,
+  })
+}
+
+export function fetchEquipmentUsage({ signal } = {}) {
+  return api('/api/admin/equipment/usage', { signal })
+}

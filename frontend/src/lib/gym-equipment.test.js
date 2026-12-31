@@ -4,6 +4,7 @@ import {
   isItemSelectedInProfile,
   deriveProfileFields,
   toggleGymEquipment,
+  addGymEquipmentItems,
   clearGymEquipment,
 } from './gym-equipment.js'
 import { exAvailable } from './equipment.js'
@@ -106,5 +107,29 @@ describe('gym-equipment helper', () => {
     expect(S.equipFilterOn).toBe(false)
     expect(S.equipProfiles[0].libraryIds).toEqual([])
     expect(S.equipProfiles[0].equipment).toEqual([])
+  })
+
+  it('batch-adds multiple items idempotently with addGymEquipmentItems', () => {
+    const S = {
+      unit: 'kg',
+      routines: [],
+      workouts: [],
+      equipProfiles: [],
+      activeEquipId: null,
+      equipFilterOn: false,
+      coach: { profile: { goal: 'muscle', equipment: ['barbell'] } },
+    }
+    const r1 = addGymEquipmentItems(S, [CATALOG[0], CATALOG[5], CATALOG[0]], CATALOG)
+    expect(r1.addedCount).toBe(2)
+    expect(r1.count).toBe(2)
+    expect(S.equipFilterOn).toBe(true)
+    expect(S.equipProfiles[0].libraryIds).toEqual(['bi_dumbbell', 'bi_acc-bench'])
+    expect(S.coach.profile.equipment).toEqual([])
+
+    const r2 = addGymEquipmentItems(S, [CATALOG[0], CATALOG[8]], [CATALOG[8]])
+    expect(r2.addedCount).toBe(1)
+    expect(r2.count).toBe(3)
+    expect(S.equipProfiles[0].libraryIds).toEqual(['bi_dumbbell', 'bi_acc-bench', 'eq_custom1'])
+    expect(S.equipProfiles[0].equipment).toContain('dumbbell')
   })
 })

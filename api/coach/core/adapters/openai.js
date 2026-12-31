@@ -21,15 +21,21 @@ export function chatCompletionsSpec(id, { maxTokensField = 'max_completion_token
     // llama.cpp/Ollama endpoint can reuse its KV prefix cache and only ever re-processes the
     // payload. A schema, when given, turns JSON mode into grammar-constrained decoding —
     // the answer cannot leave the shape, which is most of what the repair round used to fix.
-    body: ({ model, prompt, system, schema, maxTokens, base }) => ({
+    body: ({ model, prompt, system, rawSystem, images, schema, schemaName, reasoningEffort, maxTokens, base }) => ({
       model,
       messages: [
-        { role: 'system', content: system ? SYSTEM_PROMPT + '\n\n' + system : SYSTEM_PROMPT },
-        { role: 'user', content: prompt }
+        { role: 'system', content: rawSystem != null ? rawSystem : (system ? SYSTEM_PROMPT + '\n\n' + system : SYSTEM_PROMPT) },
+        {
+          role: 'user',
+          content: Array.isArray(images) && images.length
+            ? [{ type: 'text', text: prompt }, ...images.map(img => ({ type: 'image_url', image_url: { url: `data:${img.mime};base64,${img.base64}`, detail: 'auto' } }))]
+            : prompt
+        }
       ],
       ...withTemperature(typeof temperature === 'function' ? temperature({ model, base }) : temperature),
+      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       response_format: schema
-        ? { type: 'json_schema', json_schema: { name: 'coach_answer', schema } }
+        ? { type: 'json_schema', json_schema: { name: schemaName || 'coach_answer', schema } }
         : { type: 'json_object' },
       [typeof maxTokensField === 'function' ? maxTokensField({ model, base }) : maxTokensField]: maxTokens
     }),
@@ -50,6 +56,7 @@ export function chatCompletionsSpec(id, { maxTokensField = 'max_completion_token
     compat: {
       strict: body => spec.withStrictSchema(body),
       non_reasoning: body => ({ ...body, enable_thinking: false }),
+      reasoning_effort: body => { const { reasoning_effort: _re, ...rest } = body; return rest; },
       json_object: body => (body.response_format && body.response_format.type === 'json_schema' ? { ...body, response_format: { type: 'json_object' } } : body),
       tokens: body => {
         const from = 'max_tokens' in body ? 'max_tokens' : 'max_completion_tokens' in body ? 'max_completion_tokens' : null;

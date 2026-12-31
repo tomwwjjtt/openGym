@@ -23,6 +23,8 @@ import {
 import { switchGym } from '../lib/gym-inventory.ts'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
+import EquipmentScanSheet from '../components/EquipmentScanSheet.jsx'
+import EquipmentUsageSheet from '../components/EquipmentUsageSheet.jsx'
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])
@@ -195,6 +197,25 @@ export default function Equipment() {
     ))
   }
 
+  const openScan = () => {
+    useUI.getState().openSheet(close => (
+      <EquipmentScanSheet
+        close={close}
+        onLibraryChanged={refresh}
+        categoryLabel={categoryLabel}
+        displayName={displayName}
+        secondaryName={secondaryName}
+        BodyPartPicker={BodyPartPicker}
+      />
+    ), { kind: 'center', wide: true })
+  }
+
+  const openUsage = () => {
+    useUI.getState().openSheet(close => (
+      <EquipmentUsageSheet close={close} />
+    ), { kind: 'center', wide: true })
+  }
+
   return <>
     <div className="hdr lib-hdr">
       <div><h1>{t('Equipment library')}</h1></div>
@@ -237,22 +258,32 @@ export default function Equipment() {
           {gymCount > 0 ? t('{0} selected', fmtNum(gymCount)) : t('Not set')}
         </span>
       </div>
-      {gymCount > 0 && (
-        <div className="eq-gym-actions">
-          <button
-            type="button"
-            className={'chip' + (S.equipFilterOn ? ' on' : '')}
-            aria-pressed={!!S.equipFilterOn}
-            data-eq-gym-filter
-            onClick={() => update(s => { s.equipFilterOn = !s.equipFilterOn })}
-          >
-            {t('Filter by equipment')}
-          </button>
-          <Button size="sm" variant="ghost" data-eq-gym-clear onClick={onClearGym}>
-            {t('Clear all')}
+      <div className="eq-gym-actions">
+        <Button size="sm" variant="tinted" icon="camera" data-eq-scan onClick={openScan}>
+          {t('Recognize equipment')}
+        </Button>
+        {canManage && (
+          <Button size="sm" variant="ghost" icon="chart" data-eq-usage onClick={openUsage}>
+            {t('Usage')}
           </Button>
-        </div>
-      )}
+        )}
+        {gymCount > 0 && (
+          <>
+            <button
+              type="button"
+              className={'chip' + (S.equipFilterOn ? ' on' : '')}
+              aria-pressed={!!S.equipFilterOn}
+              data-eq-gym-filter
+              onClick={() => update(s => { s.equipFilterOn = !s.equipFilterOn })}
+            >
+              {t('Filter by equipment')}
+            </button>
+            <Button size="sm" variant="ghost" data-eq-gym-clear onClick={onClearGym}>
+              {t('Clear all')}
+            </Button>
+          </>
+        )}
+      </div>
     </div>
 
     <search>

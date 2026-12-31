@@ -26,13 +26,20 @@ export const anthropicSpec = {
   }),
   // The rules block is marked cacheable: identical for every job of a task, so subsequent
   // jobs read it from Anthropic's prompt cache at a tenth of the input price.
-  body: ({ model, prompt, system, maxTokens, web }) => ({
+  body: ({ model, prompt, system, rawSystem, images, maxTokens, web }) => ({
     model,
     max_tokens: maxTokens,
-    system: system
-      ? [{ type: 'text', text: SYSTEM_PROMPT + '\n\n' + system, cache_control: { type: 'ephemeral' } }]
-      : SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: prompt }],
+    system: rawSystem != null
+      ? rawSystem
+      : system
+        ? [{ type: 'text', text: SYSTEM_PROMPT + '\n\n' + system, cache_control: { type: 'ephemeral' } }]
+        : SYSTEM_PROMPT,
+    messages: [{
+      role: 'user',
+      content: Array.isArray(images) && images.length
+        ? [...images.map(img => ({ type: 'image', source: { type: 'base64', media_type: img.mime, data: img.base64 } })), { type: 'text', text: prompt }]
+        : prompt
+    }],
     // Web research: Anthropic's web search server tool, a few searches at most per answer.
     ...(web ? { tools: [{ type: webSearchToolFor(model), name: 'web_search', max_uses: 3 }] } : {})
   }),

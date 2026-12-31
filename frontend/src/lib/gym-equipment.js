@@ -170,6 +170,79 @@ export function toggleGymEquipment(S, item, catalog = []) {
   return { added: !had, count: nextIds.length, gymName: p.name }
 }
 
+export function addGymEquipmentItems(S, items, catalog = []) {
+  if (!S || !Array.isArray(items) || !items.length) return { addedCount: 0, count: 0, gymName: '' }
+  const validItems = items.filter(it => it && typeof it.id === 'string' && it.id)
+  if (!validItems.length) return { addedCount: 0, count: 0, gymName: '' }
+
+  S.equipProfiles = Array.isArray(S.equipProfiles) ? S.equipProfiles : []
+  let p = S.equipProfiles.find(x => x && x.id === S.activeEquipId)
+  if (!p) {
+    p = newProfile(t('My gym'))
+    S.equipProfiles.push(p)
+    S.activeEquipId = p.id
+  }
+
+  const map = new Map(toItemMap(catalog))
+  for (const it of validItems) map.set(it.id, it)
+
+  const cur = selectedLibraryIdsOf(p, map)
+  const curSet = new Set(cur)
+  const toAdd = []
+  for (const it of validItems) {
+    if (!curSet.has(it.id)) {
+      curSet.add(it.id)
+      toAdd.push(it.id)
+    }
+  }
+  const nextIds = toAdd.length ? [...cur, ...toAdd] : cur
+
+  if (toAdd.length) {
+    const allKnown = nextIds.every(id => map.has(id))
+    if (allKnown) {
+      const fields = deriveProfileFields(nextIds, map)
+      p.equipment = fields.equipment
+      p.libraryIds = fields.libraryIds
+      p.accV = fields.accV
+      if (fields.machines.length) p.machines = fields.machines
+      else delete p.machines
+    } else {
+      const eqSet = new Set(profileEquipment(p))
+      const mkSet = new Set(profileMachines(p))
+      for (const id of toAdd) {
+        const it = map.get(id)
+        const key = it?.catalogueKey
+        if (it?.matchType === 'eq' && key) eqSet.add(key)
+        else if (it?.matchType === 'acc' && key) {
+          eqSet.add(key)
+          if (key === 'adjustable bench') eqSet.add('bench')
+        } else if (it?.matchType === 'mk' && key) {
+          mkSet.add(key)
+        }
+      }
+      const nextEq = [...eqSet].filter(e => !(nextIds.length > 1 && e === 'body weight' && !nextIds.includes('bi_body-weight')))
+      if (mkSet.size > 0) {
+        const nonMk = nextEq.filter(e => !MACHINE_EQ.includes(e))
+        const fields = machineFields(nonMk, [...mkSet])
+        p.equipment = fields.equipment.length ? fields.equipment : (nextIds.length ? ['body weight'] : [])
+        p.machines = fields.machines
+      } else {
+        p.equipment = nextEq.length ? nextEq : (nextIds.length ? ['body weight'] : [])
+        delete p.machines
+      }
+      p.libraryIds = nextIds
+      p.accV = ACC_V
+    }
+  }
+
+  S.equipFilterOn = nextIds.length > 0
+  if (S.coach?.profile && Array.isArray(S.coach.profile.equipment) && S.coach.profile.equipment.length > 0) {
+    S.coach.profile.equipment = []
+  }
+
+  return { addedCount: toAdd.length, count: nextIds.length, gymName: p.name }
+}
+
 export function clearGymEquipment(S) {
   if (!S) return
   const p = Array.isArray(S.equipProfiles) ? S.equipProfiles.find(x => x && x.id === S.activeEquipId) : null
